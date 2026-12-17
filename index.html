@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHILL BEAN — Quezon City | Supply Chain &amp; Auto-Deduct Stock System</title>
+
+  <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3 CSS & Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <!-- Chart.js & SheetJS (.xlsx export) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --cb-burgundy: #4D1D22;
+      --cb-wine: #682A31;
+      --cb-rose-taupe: #8C4A50;
+      --cb-dusty-rose: #E3C9C2;
+      --cb-warm-cream: #F2E9E0;
+      --cb-soft-blush: #FAF4F0;
+      --cb-caramel: #D6965E;
+      --cb-matcha: #1E5B3A;
+      --cb-matcha-bg: #E2F1E8;
+      --cb-amber: #9C5A14;
+      --cb-amber-bg: #FDF0DC;
+      --cb-danger: #9B2226;
+      --cb-danger-bg: #FCE4E4;
+      --cb-text-dark: #2B1013;
+      --cb-text-muted: #6E4A4E;
+      --cb-border: #DEC4BD;
+      --cb-shadow: 0 10px 26px rgba(77, 29, 34, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--cb-soft-blush);
+      color: var(--cb-text-dark);
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    h1, h2, h3, h4, h5, .brand-font {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.2px;
+    }
+
+    /* =========================================================
+       1. KAWAII POMERANIAN BARISTA LOADING SCREEN
+       ========================================================= */
+    #pom-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 35%, #682A31 0%, #4D1D22 70%, #361216 100%);
+      color: var(--cb-warm-cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #pom-loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-card {
+      max-width: 520px;
+      width: 100%;
+      background: rgba(77, 29, 34, 0.88);
+      border: 2px dashed var(--cb-dusty-rose);
+      border-radius: 28px;
+      padding: 2rem 1.75rem;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .floating-paw {
+      position: absolute;
+      opacity: 0.16;
+      color: var(--cb-dusty-rose);
+      font-size: 1.8rem;
+      animation: pawFloat 3.6s ease-in-out infinite;
+    }
+
+    @keyframes pawFloat {
+      0%, 100% { transform: translateY(0) rotate(-10deg); }
+      50% { transform: translateY(-10px) rotate(8deg); }
+    }
+
+    .pom-bob {
+      animation: pomBob 1.9s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    @keyframes pomBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .pom-tail {
+      animation: tailWag 0.55s ease-in-out infinite alternate;
+      transform-origin: 145px 155px;
+    }
+
+    @keyframes tailWag {
+      0% { transform: rotate(-10deg); }
+      100% { transform: rotate(12deg); }
+    }
+
+    .steam-line {
+      animation: steamRise 2.1s ease-in-out infinite;
+    }
+    .steam-line:nth-child(2) { animation-delay: 0.6s; }
+    .steam-line:nth-child(3) { animation-delay: 1.2s; }
+
+    @keyframes steamRise {
+      0% { opacity: 0; transform: translateY(4px); }
+      50% { opacity: 0.85; transform: translateY(-4px); }
+      100% { opacity: 0; transform: translateY(-11px); }
+    }
+
+    .loader-progress-wrap {
+      background: rgba(242, 233, 224, 0.15);
+      border: 1.5px solid var(--cb-dusty-rose);
+      border-radius: 999px;
+      height: 16px;
+      overflow: hidden;
+      margin: 1rem 0 0.5rem;
+    }
+
+    .loader-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cb-caramel), var(--cb-dusty-rose), #FFF4EC);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .btn-enter-cafe {
+      background-color: var(--cb-warm-cream);
+      color: var(--cb-burgundy);
+      border: 2px solid var(--cb-dusty-rose);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 0.65rem 1.75rem;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-enter-cafe:hover {
+      background-color: var(--cb-caramel);
+      color: #fff;
+      border-color: #fff;
+      transform: translateY(-2px);
+    }
+
+    /* =========================================================
+       2. TOP BRAND HEADER & NAVIGATION TABS
+       ========================================================= */
+    .cb-navbar {
+      background: linear-gradient(135deg, var(--cb-burgundy) 0%, var(--cb-wine) 100%);
+      color: var(--cb-warm-cream);
+      border-bottom: 3px solid var(--cb-dusty-rose);
+      padding: 0.85rem 0;
+      box-shadow: 0 6px 20px rgba(77, 29, 34, 0.18);
+    }
+
+    .cb-logo-badge {
+      background-color: var(--cb-dusty-rose);
+      color: var(--cb-burgundy);
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.45rem;
+      box-shadow: inset 0 -3px 0 rgba(77, 29, 34, 0.2);
+      flex-shrink: 0;
+    }
+
+    .cb-pill-info {
+      background: rgba(242, 233, 224, 0.13);
+      border: 1px solid rgba(227, 201, 194, 0.45);
+      color: var(--cb-warm-cream);
+      border-radius: 999px;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .cb-nav-tabs-wrap {
+      background-color: var(--cb-warm-cream);
+      border-bottom: 2px solid var(--cb-dusty-rose);
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+      box-shadow: 0 4px 12px rgba(77, 29, 34, 0.06);
+    }
+
+    .cb-nav-tabs {
+      border-bottom: none;
+      gap: 0.4rem;
+      padding: 0.55rem 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .cb-nav-tabs::-webkit-scrollbar { display: none; }
+
+    .cb-nav-tabs .nav-link {
+      color: var(--cb-burgundy);
+      font-weight: 700;
+      font-size: 0.88rem;
+      border-radius: 14px;
+      padding: 0.6rem 1.05rem;
+      border: 1.5px solid transparent;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .cb-nav-tabs .nav-link:hover {
+      background-color: var(--cb-dusty-rose);
+      color: var(--cb-burgundy);
+    }
+
+    .cb-nav-tabs .nav-link.active {
+      background-color: var(--cb-burgundy);
+      color: var(--cb-warm-cream);
+      border-color: var(--cb-burgundy);
+      box-shadow: 0 4px 12px rgba(77, 29, 34, 0.22);
+    }
+
+    /* =========================================================
+       3. CARDS, BUTTONS, BADGES & TABLES
+       ========================================================= */
+    .cb-card {
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--cb-border);
+      border-radius: 20px;
+      box-shadow: var(--cb-shadow);
+      overflow: hidden;
+    }
+
+    .cb-card-cream {
+      background-color: var(--cb-warm-cream);
+      border: 1.5px solid var(--cb-border);
+      border-radius: 20px;
+      box-shadow: var(--cb-shadow);
+    }
+
+    .cb-card-header {
+      background: linear-gradient(90deg, var(--cb-burgundy), var(--cb-wine));
+      color: var(--cb-warm-cream);
+      padding: 0.85rem 1.2rem;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 1.02rem;
+      border-bottom: 2px solid var(--cb-dusty-rose);
+    }
+
+    .btn-cb-primary {
+      background-color: var(--cb-burgundy);
+      color: var(--cb-warm-cream);
+      border: 1.5px solid var(--cb-burgundy);
+      border-radius: 12px;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+    .btn-cb-primary:hover {
+      background-color: var(--cb-wine);
+      color: #fff;
+      border-color: var(--cb-wine);
+      transform: translateY(-1px);
+    }
+
+    .btn-cb-rose {
+      background-color: var(--cb-dusty-rose);
+      color: var(--cb-burgundy);
+      border: 1.5px solid var(--cb-border);
+      border-radius: 12px;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+    .btn-cb-rose:hover {
+      background-color: var(--cb-burgundy);
+      color: var(--cb-warm-cream);
+    }
+
+    .badge-ok {
+      background-color: var(--cb-matcha-bg);
+      color: var(--cb-matcha);
+      border: 1px solid #B5DEC7;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.75rem;
+    }
+
+    .badge-low {
+      background-color: var(--cb-amber-bg);
+      color: var(--cb-amber);
+      border: 1px solid #F4D29C;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.75rem;
+    }
+
+    .badge-crit {
+      background-color: var(--cb-danger-bg);
+      color: var(--cb-danger);
+      border: 1px solid #F2B5B5;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.75rem;
+    }
+
+    .stock-chip {
+      background: #fff;
+      border: 1.5px solid var(--cb-border);
+      border-radius: 14px;
+      padding: 0.55rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      box-shadow: 0 3px 10px rgba(77, 29, 34, 0.05);
+    }
+
+    .drink-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--cb-border);
+      border-radius: 18px;
+      padding: 0.95rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .drink-card:hover {
+      border-color: var(--cb-burgundy);
+      background-color: var(--cb-soft-blush);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(77, 29, 34, 0.13);
+    }
+
+    .drink-card:active {
+      transform: scale(0.98);
+    }
+
+    .drink-cat-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background-color: var(--cb-warm-cream);
+      color: var(--cb-wine);
+      border: 1px solid var(--cb-dusty-rose);
+    }
+
+    .drink-gram-tag {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 0.82rem;
+      color: var(--cb-rose-taupe);
+      background: var(--cb-soft-blush);
+      border: 1px solid var(--cb-border);
+      border-radius: 999px;
+      padding: 0.15rem 0.55rem;
+      white-space: nowrap;
+    }
+
+    .cup-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--cb-text-muted);
+      background: var(--cb-soft-blush);
+      padding: 0.22rem 0.55rem;
+      border-radius: 8px;
+      border: 1px dashed var(--cb-border);
+    }
+
+    .cat-filter-btn {
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.42rem 0.9rem;
+      border: 1.5px solid var(--cb-border);
+      background: #fff;
+      color: var(--cb-burgundy);
+      transition: all 0.15s ease;
+    }
+    .cat-filter-btn:hover, .cat-filter-btn.active {
+      background: var(--cb-burgundy);
+      color: var(--cb-warm-cream);
+      border-color: var(--cb-burgundy);
+    }
+
+    .cb-table thead th {
+      background-color: var(--cb-burgundy);
+      color: var(--cb-warm-cream);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      border-bottom: 2px solid var(--cb-dusty-rose);
+      white-space: nowrap;
+      padding: 0.75rem 0.7rem;
+    }
+
+    .cb-table tbody td {
+      vertical-align: middle;
+      font-size: 0.85rem;
+      padding: 0.65rem 0.7rem;
+      border-color: #EFE0DC;
+    }
+
+    .cb-table tbody tr:nth-child(even) {
+      background-color: #FCF8F6;
+    }
+
+    .cb-table tbody tr:hover {
+      background-color: #F6EAE6;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1.5px solid var(--cb-border);
+      border-radius: 18px;
+      padding: 1.05rem;
+      box-shadow: var(--cb-shadow);
+      height: 100%;
+      border-left: 5px solid var(--cb-burgundy);
+    }
+    .kpi-card.kpi-matcha { border-left-color: var(--cb-matcha); }
+    .kpi-card.kpi-caramel { border-left-color: var(--cb-caramel); }
+    .kpi-card.kpi-danger { border-left-color: var(--cb-danger); }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--cb-text-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-value {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--cb-burgundy);
+      line-height: 1.15;
+      margin: 0.25rem 0;
+    }
+
+    .cb-toast {
+      background-color: var(--cb-burgundy);
+      color: var(--cb-warm-cream);
+      border: 2px solid var(--cb-dusty-rose);
+      border-radius: 16px;
+    }
+
+    .recipe-input {
+      width: 68px;
+      padding: 0.25rem 0.45rem;
+      border: 1.5px solid var(--cb-border);
+      border-radius: 8px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--cb-burgundy);
+      background: var(--cb-soft-blush);
+    }
+    .recipe-input:focus {
+      outline: none;
+      border-color: var(--cb-burgundy);
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       1. ANIMATED KAWAII POMERANIAN BARISTA LOADING SCREEN
+       ========================================================= -->
+  <div id="pom-loader" role="dialog" aria-label="Chill Bean Supply Chain Loading Screen">
+    <div class="loader-card">
+      <i class="bi bi-heart-fill floating-paw" style="top: 16px; left: 22px;"></i>
+      <i class="bi bi-cup-hot-fill floating-paw" style="top: 24px; right: 26px; animation-delay: 0.9s;"></i>
+      <i class="bi bi-stars floating-paw" style="bottom: 24px; left: 30px; animation-delay: 1.5s;"></i>
+      <i class="bi bi-heart-fill floating-paw" style="bottom: 20px; right: 28px; animation-delay: 2.1s;"></i>
+
+      <!-- Custom Animated Kawaii Pomeranian Barista SVG -->
+      <div class="d-flex justify-content-center mb-2">
+        <svg width="210" height="205" viewBox="0 0 220 215" xmlns="http://www.w3.org/2000/svg" aria-label="Kawaii Pomeranian Barista">
+          <circle cx="110" cy="110" r="92" fill="#F2E9E0" stroke="#E3C9C2" stroke-width="5" />
+          <circle cx="110" cy="110" r="84" fill="none" stroke="#D6965E" stroke-width="2" stroke-dasharray="5 5" />
+
+          <g class="pom-bob">
+            <!-- Wagging Fluffy Pomeranian Tail -->
+            <g class="pom-tail">
+              <path d="M148 150 C178 145, 192 118, 174 102 C162 92, 146 105, 145 125 Z" fill="#F5DFC6" stroke="#8C5327" stroke-width="3" />
+              <path d="M155 142 C173 137, 180 120, 169 110" fill="none" stroke="#D6965E" stroke-width="2.5" stroke-linecap="round" />
+            </g>
+
+            <!-- Fluffy Cream & Caramel Ruff -->
+            <circle cx="72" cy="96" r="22" fill="#E8B882" stroke="#8C5327" stroke-width="2.8" />
+            <circle cx="148" cy="96" r="22" fill="#E8B882" stroke="#8C5327" stroke-width="2.8" />
+            <circle cx="65" cy="122" r="24" fill="#F7E6D2" stroke="#8C5327" stroke-width="2.8" />
+            <circle cx="155" cy="122" r="24" fill="#F7E6D2" stroke="#8C5327" stroke-width="2.8" />
+            <circle cx="82" cy="144" r="23" fill="#FFF7EE" stroke="#8C5327" stroke-width="2.8" />
+            <circle cx="138" cy="144" r="23" fill="#FFF7EE" stroke="#8C5327" stroke-width="2.8" />
+            <circle cx="110" cy="148" r="25" fill="#FFF7EE" stroke="#8C5327" stroke-width="2.8" />
+
+            <!-- Pointy Pomeranian Ears -->
+            <polygon points="72,72 80,36 100,62" fill="#D6965E" stroke="#8C5327" stroke-width="3" stroke-linejoin="round" />
+            <polygon points="78,67 82,45 94,61" fill="#F4B8B0" />
+            <polygon points="148,72 140,36 120,62" fill="#D6965E" stroke="#8C5327" stroke-width="3" stroke-linejoin="round" />
+            <polygon points="142,67 138,45 126,61" fill="#F4B8B0" />
+
+            <!-- Pomeranian Head -->
+            <ellipse cx="110" cy="96" rx="44" ry="39" fill="#FCECD9" stroke="#8C5327" stroke-width="3" />
+
+            <!-- Burgundy Chill Bean Barista Cap -->
+            <path d="M84 64 C84 44, 136 44, 136 64 Z" fill="#4D1D22" stroke="#F2E9E0" stroke-width="2.2" />
+            <ellipse cx="110" cy="65" rx="31" ry="6.5" fill="#682A31" stroke="#F2E9E0" stroke-width="2" />
+            <text x="110" y="59" text-anchor="middle" fill="#F2E9E0" font-family="Fredoka, sans-serif" font-size="11" font-weight="700">CB</text>
+
+            <!-- Eyebrow Puffs -->
+            <ellipse cx="93" cy="80" rx="5.5" ry="3.2" fill="#FFFFFF" />
+            <ellipse cx="127" cy="80" rx="5.5" ry="3.2" fill="#FFFFFF" />
+
+            <!-- Sparkling Kawaii Eyes -->
+            <circle cx="91" cy="93" r="6.8" fill="#2B1013" />
+            <circle cx="88.8" cy="90.5" r="2.4" fill="#FFFFFF" />
+            <circle cx="93.2" cy="95" r="1.1" fill="#FFFFFF" />
+
+            <circle cx="129" cy="93" r="6.8" fill="#2B1013" />
+            <circle cx="126.8" cy="90.5" r="2.4" fill="#FFFFFF" />
+            <circle cx="131.2" cy="95" r="1.1" fill="#FFFFFF" />
+
+            <!-- Rosy Cheeks -->
+            <ellipse cx="80" cy="104" rx="7.5" ry="4.5" fill="#F29F9F" opacity="0.75" />
+            <ellipse cx="140" cy="104" rx="7.5" ry="4.5" fill="#F29F9F" opacity="0.75" />
+
+            <!-- White Muzzle, Nose & Happy Smile -->
+            <ellipse cx="110" cy="107" rx="18" ry="13.5" fill="#FFFFFF" stroke="#E3C9C2" stroke-width="1.8" />
+            <ellipse cx="110" cy="101.5" rx="5.2" ry="3.6" fill="#2B1013" />
+            <path d="M101 108 Q105.5 113 110 108 Q114.5 113 119 108" fill="none" stroke="#2B1013" stroke-width="2.3" stroke-linecap="round" />
+            <path d="M106.5 110.5 Q110 116.5 113.5 110.5 Z" fill="#F07A86" />
+
+            <!-- Burgundy Barista Apron -->
+            <path d="M83 136 L137 136 L143 176 L77 176 Z" fill="#4D1D22" stroke="#2B1013" stroke-width="2.5" stroke-linejoin="round" />
+            <rect x="94" y="148" width="32" height="17" rx="4" fill="#682A31" stroke="#E3C9C2" stroke-width="1.5" />
+            <text x="110" y="159" text-anchor="middle" fill="#F2E9E0" font-family="Fredoka, sans-serif" font-size="8.5" font-weight="600">STOCK</text>
+
+            <!-- Left Paw -->
+            <ellipse cx="83" cy="153" rx="10" ry="8" fill="#FFFFFF" stroke="#8C5327" stroke-width="2.5" />
+
+            <!-- Chill Bean Steaming Iced Latte Cup -->
+            <g transform="translate(132, 126)">
+              <path class="steam-line" d="M10 -8 Q7 -14 11 -20" fill="none" stroke="#E3C9C2" stroke-width="2" stroke-linecap="round" />
+              <path class="steam-line" d="M18 -10 Q21 -16 17 -22" fill="none" stroke="#D6965E" stroke-width="2" stroke-linecap="round" />
+              <path class="steam-line" d="M26 -7 Q23 -13 27 -19" fill="none" stroke="#E3C9C2" stroke-width="2" stroke-linecap="round" />
+              <line x1="21" y1="6" x2="26" y2="-11" stroke="#4D1D22" stroke-width="3" stroke-linecap="round" />
+              <polygon points="4,8 34,8 30,48 8,48" fill="#FFFFFF" stroke="#4D1D22" stroke-width="2.3" stroke-linejoin="round" />
+              <polygon points="6,21 32,21 29.5,46 8.5,46" fill="#D6965E" />
+              <polygon points="6.5,25 31.5,25 30.5,35 7.5,35" fill="#F2E9E0" opacity="0.8" />
+              <rect x="2" y="4" width="34" height="5" rx="2.5" fill="#F2E9E0" stroke="#4D1D22" stroke-width="2" />
+              <text x="19" y="39" text-anchor="middle" fill="#4D1D22" font-family="Fredoka, sans-serif" font-size="7.5" font-weight="700">CB</text>
+            </g>
+
+            <!-- Right Paw Holding Cup -->
+            <ellipse cx="134" cy="154" rx="10" ry="8" fill="#FFFFFF" stroke="#8C5327" stroke-width="2.5" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(227,201,194,0.18); border: 1px solid #E3C9C2;">
+        <span class="fw-bold small" style="color: #E3C9C2;">CHILL BEAN — QUEZON CITY</span>
+      </div>
+      <h2 class="h3 mb-1" style="color: #F2E9E0;">Syncing Supply Chain &amp; Recipes...</h2>
+      <p id="loader-status-text" class="small mb-2" style="color: #E3C9C2;">Calibrating 146 SKUs, 1 kg Matcha Powder &amp; 29 Gram Recipes...</p>
+
+      <div class="loader-progress-wrap">
+        <div id="loader-progress-bar" class="loader-progress-fill"></div>
+      </div>
+      <div class="d-flex justify-content-between small fw-bold mb-3" style="color: #E3C9C2;">
+        <span>Pomeranian Supply Chain Edition</span>
+        <span id="loader-percent">0%</span>
+      </div>
+
+      <button type="button" id="btn-skip-loader" class="btn-enter-cafe">
+        <i class="bi bi-box-seam-fill me-1"></i> Open Supply Chain &amp; Auto-Deduct
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       2. MAIN TOP HEADER BAR
+       ========================================================= -->
+  <header class="cb-navbar">
+    <div class="container-fluid px-3 px-lg-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="cb-logo-badge" title="Chill Bean Logo">CB</div>
+          <div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <h1 class="h4 mb-0 fw-bold" style="color: #F2E9E0;">CHILL BEAN</h1>
+              <span class="badge rounded-pill" style="background-color: #D6965E; color: #2B1013; font-weight: 800; font-size: 0.72rem;">
+                <i class="bi bi-stars me-1"></i>QUEZON CITY
+              </span>
+            </div>
+            <div class="small" style="color: #E3C9C2;">
+              Ben-Lor Bldg, 1184 Panay Ave, Diliman, QC • Supply Chain &amp; Gram-Based Auto-Deduct Stock System
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="cb-pill-info d-flex align-items-center gap-2">
+            <i class="bi bi-calendar-heart"></i>
+            <span>Shift Date:</span>
+            <input type="date" id="active-shift-date" class="form-control form-control-sm border-0 fw-bold" style="background: #F2E9E0; color: #4D1D22; border-radius: 8px; width: 138px;" />
+          </div>
+
+          <button type="button" id="btn-export-xlsx" class="btn btn-sm fw-bold" style="background-color: #E3C9C2; color: #4D1D22; border-radius: 12px; padding: 0.45rem 0.9rem;">
+            <i class="bi bi-file-earmark-excel-fill me-1 text-success"></i> Export Excel (.xlsx)
+          </button>
+
+          <button type="button" id="btn-reset-demo" class="btn btn-sm btn-outline-light" style="border-radius: 12px; padding: 0.45rem 0.8rem;" title="Reset stock and logs to baseline">
+            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Baseline
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       3. SIX INTERACTIVE BOOTSTRAP TABS
+       ========================================================= -->
+  <div class="cb-nav-tabs-wrap">
+    <div class="container-fluid px-3 px-lg-4">
+      <ul class="nav nav-tabs cb-nav-tabs" id="cafeMainTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="tab-deduct-btn" data-bs-toggle="tab" data-bs-target="#tab-deduct" type="button" role="tab">
+            <i class="bi bi-cpu-fill me-1"></i> 1. Auto-Deduct Order Stocks
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-dash-btn" data-bs-toggle="tab" data-bs-target="#tab-dash" type="button" role="tab">
+            <i class="bi bi-pie-chart-fill me-1"></i> 2. Supply Chain Dashboard
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-cups-btn" data-bs-toggle="tab" data-bs-target="#tab-cups" type="button" role="tab">
+            <i class="bi bi-cup-straw me-1"></i> 3. Cups Per Day &amp; Gram Log
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-recipes-btn" data-bs-toggle="tab" data-bs-target="#tab-recipes" type="button" role="tab">
+            <i class="bi bi-journal-richtext me-1"></i> 4. Master Recipe Guide (Grams)
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-inv-btn" data-bs-toggle="tab" data-bs-target="#tab-inv" type="button" role="tab">
+            <i class="bi bi-box-seam-fill me-1"></i> 5. Master Inventory (146 SKUs)
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-acct-btn" data-bs-toggle="tab" data-bs-target="#tab-acct" type="button" role="tab">
+            <i class="bi bi-clipboard-check-fill me-1"></i> 6. Stock Accounting &amp; Replenishment
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       4. TAB CONTENTS CONTAINER
+       ========================================================= -->
+  <main class="container-fluid px-3 px-lg-4 py-4">
+    <div class="tab-content" id="cafeMainTabsContent">
+
+      <!-- *******************************************************
+           TAB 1: AUTO-DEDUCT ORDER STOCKS
+           ******************************************************* -->
+      <div class="tab-pane fade show active" id="tab-deduct" role="tabpanel">
+        <!-- Live Remaining Cups & Key Ingredient Grams Strip -->
+        <div class="row g-2 mb-3" id="live-stock-strip"></div>
+
+        <div class="row g-4">
+          <!-- Left: Menu Grid & Batch Foam Prep Station -->
+          <div class="col-lg-8">
+            <!-- Batch Foams & Toppings Prep Station -->
+            <div class="cb-card-cream p-3 mb-3">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <div>
+                  <span class="fw-bold" style="color: var(--cb-burgundy); font-family: 'Fredoka', sans-serif; font-size: 1.05rem;">
+                    <i class="bi bi-magic me-1"></i> Batch Foams &amp; Toppings Prep Station
+                  </span>
+                  <div class="small" style="color: var(--cb-text-muted);">
+                    Prepping a batch converts raw grams from the supply chain into ready-to-serve foam portions.
+                  </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2" id="foam-stock-badges"></div>
+              </div>
+              <div class="row g-2">
+                <div class="col-md-4">
+                  <button type="button" class="btn btn-cb-rose w-100 text-start p-2" onclick="prepBatchFoam('UBE_FOAM')">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <span class="fw-bold small"><i class="bi bi-plus-circle-fill me-1"></i>Prep Ube Foam (1 Batch)</span>
+                      <span class="badge bg-dark">+10 srv</span>
+                    </div>
+                    <div class="text-muted" style="font-size: 0.72rem;">-480g Whip, -240g Milk, -120g Ube Syrup</div>
+                  </button>
+                </div>
+                <div class="col-md-4">
+                  <button type="button" class="btn btn-cb-rose w-100 text-start p-2" onclick="prepBatchFoam('VANILLA_FOAM')">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <span class="fw-bold small"><i class="bi bi-plus-circle-fill me-1"></i>Prep Vanilla Foam (1 Batch)</span>
+                      <span class="badge bg-dark">+10 srv</span>
+                    </div>
+                    <div class="text-muted" style="font-size: 0.72rem;">-480g Whip, -240g Milk, -120g Vanilla Syrup</div>
+                  </button>
+                </div>
+                <div class="col-md-4">
+                  <button type="button" class="btn btn-cb-rose w-100 text-start p-2" onclick="prepBatchFoam('CHEESECAKE_FOAM')">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <span class="fw-bold small"><i class="bi bi-plus-circle-fill me-1"></i>Prep Cheesecake Foam (1 Srv)</span>
+                      <span class="badge bg-dark">+1 srv</span>
+                    </div>
+                    <div class="text-muted" style="font-size: 0.72rem;">-20g Cheesecake, -30g Whip, -15g Milk, -7.5g Sugar</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Category Filter & Search Bar -->
+            <div class="cb-card p-3 mb-3">
+              <div class="row g-2 align-items-center mb-3">
+                <div class="col-md-7">
+                  <div class="d-flex flex-wrap gap-1" id="menu-category-filters"></div>
+                </div>
+                <div class="col-md-5">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text" style="background: var(--cb-warm-cream); border-color: var(--cb-border);">
+                      <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" id="menu-search-input" class="form-control" placeholder="Search 29 Chill Bean recipes..." style="border-color: var(--cb-border);" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Drinks Grid -->
+              <div class="row g-3" id="menu-drinks-grid"></div>
+            </div>
+          </div>
+
+          <!-- Right: Order Deduction Batch Queue & Live Gram Preview -->
+          <div class="col-lg-4">
+            <div class="cb-card sticky-top" style="top: 76px;">
+              <div class="cb-card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-arrow-down-circle-fill me-1"></i> Supply Chain Deduction Batch</span>
+                <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="clearBatchQueue()">Clear</button>
+              </div>
+
+              <div class="p-3">
+                <!-- Service Mode Toggle: Take-Out vs Dine-In -->
+                <div class="mb-3">
+                  <label class="form-label small fw-bold text-uppercase mb-1" style="color: var(--cb-text-muted);">
+                    Packaging Mode (Controls Cup/Lid/Straw Deduction)
+                  </label>
+                  <div class="btn-group w-100" role="group">
+                    <input type="radio" class="btn-check" name="serviceMode" id="mode-takeout" value="TAKEOUT" checked onchange="renderBatchQueue()" />
+                    <label class="btn btn-cb-rose" for="mode-takeout">
+                      <i class="bi bi-cup-straw me-1"></i> Take-Out (Deduct Cups)
+                    </label>
+
+                    <input type="radio" class="btn-check" name="serviceMode" id="mode-dinein" value="DINEIN" onchange="renderBatchQueue()" />
+                    <label class="btn btn-cb-rose" for="mode-dinein">
+                      <i class="bi bi-cup-hot me-1"></i> Dine-In (0 Cups)
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Queued Drinks List -->
+                <div id="batch-queue-items" class="mb-3" style="max-height: 230px; overflow-y: auto;"></div>
+
+                <!-- Live Gram & Cup Deduction Preview Box -->
+                <div class="p-3 rounded-4 mb-3" style="background-color: var(--cb-warm-cream); border: 1.5px dashed var(--cb-burgundy);">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold small" style="color: var(--cb-burgundy);">
+                      <i class="bi bi-cpu-fill me-1"></i> Exact Supply Chain Deduction
+                    </span>
+                    <span class="badge rounded-pill" style="background: var(--cb-burgundy); color: var(--cb-warm-cream);" id="batch-total-cups-badge">0 Cups</span>
+                  </div>
+                  <div id="batch-deduction-preview" class="small" style="color: var(--cb-text-dark); max-height: 175px; overflow-y: auto;">
+                    <div class="text-muted fst-italic">Select any drink on the left to preview exact ingredient grams &amp; cups to deduct.</div>
+                  </div>
+                </div>
+
+                <!-- Physical Mass Summary -->
+                <div class="border-top pt-2 mb-3">
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted">Total Drinks Queued:</span>
+                    <span class="fw-bold" id="batch-drinks-count">0 drinks</span>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold small text-uppercase" style="color: var(--cb-text-muted);">Total Recipe Mass Deducted:</span>
+                    <span class="fw-bold fs-4" style="font-family: 'Fredoka', sans-serif; color: var(--cb-burgundy);" id="batch-total-grams">0 g</span>
+                  </div>
+                </div>
+
+                <button type="button" id="btn-execute-deduction" class="btn btn-cb-primary w-100 py-2 fs-6" onclick="executeOrderDeduction()">
+                  <i class="bi bi-check2-circle me-1"></i> Deduct Order Stocks from Supply Chain
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- *******************************************************
+           TAB 2: SUPPLY CHAIN DASHBOARD
+           ******************************************************* -->
+      <div class="tab-pane fade" id="tab-dash" role="tabpanel">
+        <!-- 6 KPI Cards -->
+        <div class="row g-3 mb-4" id="dashboard-kpi-row"></div>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-7">
+            <div class="cb-card h-100">
+              <div class="cb-card-header">
+                <i class="bi bi-bar-chart-line-fill me-1"></i> Daily Cups Deducted Breakdown (Hot vs. 12 oz Cold vs. 16 oz Cold)
+              </div>
+              <div class="p-3">
+                <canvas id="chartDailyCups" height="145"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="cb-card h-100">
+              <div class="cb-card-header">
+                <i class="bi bi-pie-chart-fill me-1"></i> Top Consumed Ingredients (Grams Deducted)
+              </div>
+              <div class="p-3">
+                <canvas id="chartIngredientMix" height="185"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Low Stock & Critical Watchlist -->
+        <div class="cb-card">
+          <div class="cb-card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-exclamation-triangle-fill me-1"></i> Low Stock &amp; Replenishment Watchlist</span>
+            <span class="badge bg-light text-dark" id="watchlist-count-badge">0 Items</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table cb-table mb-0">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Item Name</th>
+                  <th>Category</th>
+                  <th class="text-end">Current Units</th>
+                  <th class="text-end">Remaining Grams/Pcs</th>
+                  <th class="text-end">Par Level</th>
+                  <th>Status</th>
+                  <th class="text-end">Quick Restock</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-watchlist-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- *******************************************************
+           TAB 3: CUPS PER DAY & GRAM LOG
+           ******************************************************* -->
+      <div class="tab-pane fade" id="tab-cups" role="tabpanel">
+        <!-- Daily Cups & Grams Summary Table -->
+        <div class="cb-card mb-4">
+          <div class="cb-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span><i class="bi bi-calendar2-check-fill me-1"></i> Cups Per Day &amp; Gram Consumption Ledger</span>
+            <span class="small" style="color: #E3C9C2;">Automatically deducted from supply chain per order &amp; batch foam prep</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table cb-table mb-0">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th class="text-end">Drinks Made</th>
+                  <th class="text-end">Hot Cups</th>
+                  <th class="text-end">12 oz Cold</th>
+                  <th class="text-end">16 oz Cold</th>
+                  <th class="text-end">Total Cups</th>
+                  <th class="text-end">Hot Lids</th>
+                  <th class="text-end">Iced Lids</th>
+                  <th class="text-end">Frappe Lids</th>
+                  <th class="text-end">Straws</th>
+                  <th class="text-end">Beans (g)</th>
+                  <th class="text-end">Milk (g)</th>
+                  <th class="text-end">Matcha (g)</th>
+                  <th class="text-end">Syrups/Powders (g)</th>
+                </tr>
+              </thead>
+              <tbody id="daily-cups-tbody"></tbody>
+              <tfoot id="daily-cups-tfoot" style="background-color: var(--cb-dusty-rose); font-weight: 800; color: var(--cb-burgundy);"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Complete Auto-Deduction Audit Trail -->
+        <div class="cb-card">
+          <div class="cb-card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-journal-check me-1"></i> Auto-Deduction Supply Chain Audit Trail</span>
+            <span class="badge bg-light text-dark" id="audit-count-badge">0 Logs</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table cb-table mb-0">
+              <thead>
+                <tr>
+                  <th>Log ID</th>
+                  <th>Date &amp; Time</th>
+                  <th>Mode</th>
+                  <th>Drinks / Batch Prep</th>
+                  <th>Cups &amp; Lids Deducted</th>
+                  <th>Exact Grams Deducted</th>
+                  <th class="text-end">Total Mass (g)</th>
+                </tr>
+              </thead>
+              <tbody id="order-audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- *******************************************************
+           TAB 4: MASTER RECIPE GUIDE (GRAMS)
+           ******************************************************* -->
+      <div class="tab-pane fade" id="tab-recipes" role="tabpanel">
+        <div class="cb-card">
+          <div class="cb-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span><i class="bi bi-book-half me-1"></i> CHILL BEAN — Master Recipe Guide (Editable Gram Weights)</span>
+            <span class="small" style="color: #E3C9C2;">Edit any gram amount below — supply chain auto-deductions update immediately!</span>
+          </div>
+          <div class="p-3 bg-light border-bottom">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-5">
+                <input type="text" id="recipe-search-input" class="form-control form-control-sm" placeholder="Filter recipes by drink name or ingredient..." />
+              </div>
+              <div class="col-md-4">
+                <select id="recipe-cat-filter" class="form-select form-select-sm"></select>
+              </div>
+              <div class="col-md-3 text-md-end small fw-bold" style="color: var(--cb-burgundy);">
+                Standard Shot = 18g Beans | Pump = 10g
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table cb-table mb-0">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Drink Name</th>
+                  <th>Take-Out Cup &amp; Lid</th>
+                  <th>Dine-In Glassware</th>
+                  <th>Recipe Ingredients (Editable Grams / Servings)</th>
+                  <th class="text-end">Total Recipe Mass</th>
+                </tr>
+              </thead>
+              <tbody id="master-recipes-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- *******************************************************
+           TAB 5: MASTER INVENTORY (146 SKUs)
+           ******************************************************* -->
+      <div class="tab-pane fade" id="tab-inv" role="tabpanel">
+        <div class="cb-card">
+          <div class="cb-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span><i class="bi bi-boxes me-1"></i> Master Supply Chain Inventory (All 146 SKUs + Live Grams/Pcs)</span>
+            <button type="button" class="btn btn-sm fw-bold" style="background: var(--cb-warm-cream); color: var(--cb-burgundy); border-radius: 10px;" data-bs-toggle="modal" data-bs-target="#addInventoryModal">
+              <i class="bi bi-plus-circle-fill me-1"></i> Add New Supply Item
+            </button>
+          </div>
+
+          <div class="p-3 border-bottom" style="background: var(--cb-warm-cream);">
+            <div class="row g-2">
+              <div class="col-md-4">
+                <input type="text" id="inv-search-input" class="form-control form-control-sm" placeholder="Search item name, SKU, or note..." />
+              </div>
+              <div class="col-md-4">
+                <select id="inv-cat-filter" class="form-select form-select-sm"></select>
+              </div>
+              <div class="col-md-4">
+                <select id="inv-status-filter" class="form-select form-select-sm">
+                  <option value="ALL">All Stock Statuses</option>
+                  <option value="OK">OK (Healthy)</option>
+                  <option value="LOW">LOW STOCK</option>
+                  <option value="CRITICAL">CRITICAL / OUT</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive" style="max-height: 620px;">
+            <table class="table cb-table mb-0">
+              <thead class="sticky-top">
+                <tr>
+                  <th>SKU</th>
+                  <th>Item Description</th>
+                  <th>Category</th>
+                  <th class="text-end">Unit Size</th>
+                  <th class="text-end">Current Units</th>
+                  <th class="text-end">Remaining Grams/Pcs</th>
+                  <th class="text-end">Par Level</th>
+                  <th>Status</th>
+                  <th class="text-center">Adjust Stock</th>
+                </tr>
+              </thead>
+              <tbody id="master-inventory-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- *******************************************************
+           TAB 6: STOCK ACCOUNTING & REPLENISHMENT
+           ******************************************************* -->
+      <div class="tab-pane fade" id="tab-acct" role="tabpanel">
+        <div class="row g-4">
+          <!-- Left: Log Stock In / Restock or Spoilage / Waste -->
+          <div class="col-lg-5">
+            <div class="cb-card h-100">
+              <div class="cb-card-header">
+                <i class="bi bi-arrow-left-right me-1"></i> Log Stock In (Restock) or Spoilage / Waste
+              </div>
+              <div class="p-3">
+                <form id="stock-movement-form" class="p-3 rounded-4 mb-3" style="background: var(--cb-warm-cream); border: 1.5px solid var(--cb-border);">
+                  <div class="mb-2">
+                    <label class="form-label small fw-bold mb-1">Supply Item (SKU)</label>
+                    <select id="mov-item-select" class="form-select form-select-sm" required></select>
+                  </div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-6">
+                      <label class="form-label small fw-bold mb-1">Movement Type</label>
+                      <select id="mov-type" class="form-select form-select-sm">
+                        <option value="STOCK_IN">Stock In / Delivery (+)</option>
+                        <option value="WASTE">Spoilage / Waste (-)</option>
+                      </select>
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small fw-bold mb-1">Quantity (Units)</label>
+                      <input type="number" id="mov-qty" class="form-control form-control-sm" min="0.1" step="any" value="1" required />
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold mb-1">Shift / Supplier Note</label>
+                    <input type="text" id="mov-note" class="form-control form-control-sm" placeholder="e.g., Morning delivery, spilled milk, calibration shot..." required />
+                  </div>
+                  <button type="submit" class="btn btn-sm btn-cb-primary w-100 py-2">
+                    <i class="bi bi-check2-square me-1"></i> Record Stock Movement
+                  </button>
+                </form>
+
+                <h6 class="fw-bold small text-uppercase mb-2" style="color: var(--cb-burgundy);">Recent Stock In &amp; Waste Movements</h6>
+                <div class="table-responsive" style="max-height: 290px; overflow-y: auto;">
+                  <table class="table cb-table mb-0">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Item</th>
+                        <th class="text-end">Qty</th>
+                        <th>Note</th>
+                      </tr>
+                    </thead>
+                    <tbody id="movements-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Physical Inventory Reconciliation Ledger -->
+          <div class="col-lg-7">
+            <div class="cb-card h-100">
+              <div class="cb-card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clipboard-data-fill me-1"></i> Physical Inventory Reconciliation (Opening + In - Deducted - Waste = Ending)</span>
+              </div>
+              <div class="table-responsive" style="max-height: 560px;">
+                <table class="table cb-table mb-0">
+                  <thead class="sticky-top">
+                    <tr>
+                      <th>SKU</th>
+                      <th>Supply Item</th>
+                      <th class="text-end">Opening</th>
+                      <th class="text-end text-success">Stock In (+)</th>
+                      <th class="text-end text-danger">Auto-Deduct (-)</th>
+                      <th class="text-end text-warning">Waste (-)</th>
+                      <th class="text-end">Ending Stock</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reconciliation-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- =========================================================
+       ADD NEW INVENTORY ITEM MODAL (ZERO PRICES)
+       ========================================================= -->
+  <div class="modal fade" id="addInventoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 20px; border: 2px solid var(--cb-burgundy);">
+        <div class="modal-header" style="background: var(--cb-burgundy); color: var(--cb-warm-cream); border-top-left-radius: 17px; border-top-right-radius: 17px;">
+          <h5 class="modal-title"><i class="bi bi-plus-circle me-1"></i> Add New Supply Chain Item</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="add-inv-form">
+          <div class="modal-body">
+            <div class="mb-2">
+              <label class="form-label small fw-bold">Item Name</label>
+              <input type="text" id="new-inv-name" class="form-control" placeholder="e.g., Caramel Drizzle Syrup (750ml)" required />
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-bold">Category</label>
+                <select id="new-inv-cat" class="form-select">
+                  <option value="Ingredients & Consumables">Ingredients &amp; Consumables</option>
+                  <option value="Disposables & Packaging">Disposables &amp; Packaging</option>
+                  <option value="Crafted / Prepped Items">Crafted / Prepped Items</option>
+                  <option value="Appliances & Equipment">Appliances &amp; Equipment</option>
+                  <option value="Espresso, Matcha & Barista Tools">Espresso, Matcha &amp; Barista Tools</option>
+                  <option value="Kitchen & Prep Utensils">Kitchen &amp; Prep Utensils</option>
+                  <option value="Storage, Jars & Squeeze Bottles">Storage, Jars &amp; Squeeze Bottles</option>
+                  <option value="Glassware, Mugs, Tableware & Cutlery">Glassware, Mugs, Tableware &amp; Cutlery</option>
+                  <option value="Cleaning & Paper Supplies">Cleaning &amp; Paper Supplies</option>
+                  <option value="POS, Operations & Office Supplies">POS, Operations &amp; Office Supplies</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">Unit Label</label>
+                <input type="text" id="new-inv-unit" class="form-control" placeholder="packs / bottles / pcs" required />
+              </div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-4">
+                <label class="form-label small fw-bold">Grams/Pcs per Unit</label>
+                <input type="number" id="new-inv-size" class="form-control" min="1" step="any" value="1000" required />
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-bold">Opening Units</label>
+                <input type="number" id="new-inv-qty" class="form-control" min="0" step="any" value="1" required />
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-bold">Par Level (Units)</label>
+                <input type="number" id="new-inv-par" class="form-control" min="0" step="any" value="1" required />
+              </div>
+            </div>
+            <div>
+              <label class="form-label small fw-bold">Storage / Usage Note</label>
+              <input type="text" id="new-inv-note" class="form-control" placeholder="e.g., Bar & Chiller shelf" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-cb-rose" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-cb-primary">Save to Inventory</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+    <div id="cbToast" class="toast cb-toast align-items-center" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body fw-semibold" id="cbToastMsg">Supply chain updated!</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* =========================================================================
+       1. INITIAL RECONCILED INVENTORY (146 SKUs — ZERO PRICES)
+       ========================================================================= */
+    const STORAGE_KEY = 'chill_bean_supply_chain_v2';
+
+    const DEFAULT_INVENTORY = [
+      { id: 'COFFEE_BEANS', sku: 'CB-001', name: 'Coffee Beans', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 2, qty: 2, par: 2, packGrams: 1000, measureUnit: 'g', totalGrams: 2000, note: '1 opened, 1 unopened' },
+      { id: 'ICED_TEA_POWDER', sku: 'CB-002', name: 'House Blend Iced Tea (1 kg)', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 1, qty: 1, par: 2, packGrams: 1000, measureUnit: 'g', totalGrams: 1000, note: '1 kg pack' },
+      { id: 'MATCHA_POWDER', sku: 'CB-003', name: 'Matcha Powder (1 kg)', cat: 'Ingredients & Consumables', unit: 'kg', openingQty: 1, qty: 1, par: 1, packGrams: 1000, measureUnit: 'g', totalGrams: 1000, note: '1 kg matcha powder stock' },
+      { id: 'WHOLE_MILK', sku: 'CB-004', name: 'Whole Milk', cat: 'Ingredients & Consumables', unit: 'cartons', openingQty: 15, qty: 15, par: 8, packGrams: 1000, measureUnit: 'g', totalGrams: 15000, note: 'Primary dairy milk' },
+      { id: 'OAT_MILK', sku: 'CB-005', name: 'Oat Milk', cat: 'Ingredients & Consumables', unit: 'cartons', openingQty: 5, qty: 5, par: 5, packGrams: 1000, measureUnit: 'g', totalGrams: 5000, note: 'Sealed cartons' },
+      { id: 'OAT_MILK_OPEN', sku: 'CB-006', name: 'Oat Milk (Opened)', cat: 'Ingredients & Consumables', unit: 'cartons', openingQty: 1, qty: 1, par: 1, packGrams: 1000, measureUnit: 'g', totalGrams: 1000, note: 'Active bar carton' },
+      { id: 'CONDENSED_MILK', sku: 'CB-007', name: 'Condensed Milk', cat: 'Ingredients & Consumables', unit: 'cans', openingQty: 4, qty: 4, par: 3, packGrams: 390, measureUnit: 'g', totalGrams: 1560, note: '1 opened, 3 unopened' },
+      { id: 'BEAR_BRAND', sku: 'CB-008', name: 'Bear Brand Milk', cat: 'Ingredients & Consumables', unit: 'cans', openingQty: 1, qty: 1, par: 2, packGrams: 300, measureUnit: 'g', totalGrams: 300, note: '1 unit on hand' },
+      { id: 'BIRCH_TREE', sku: 'CB-009', name: 'Birch Tree Milk', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 1, qty: 1, par: 2, packGrams: 300, measureUnit: 'g', totalGrams: 300, note: '1 unit on hand' },
+      { id: 'WHIP_TOPPING', sku: 'CB-010', name: 'Whip Topping (Opened)', cat: 'Ingredients & Consumables', unit: 'cartons', openingQty: 2, qty: 2, par: 2, packGrams: 1000, measureUnit: 'g', totalGrams: 2000, note: '2 opened cartons' },
+      { id: 'EVER_WHIPPED', sku: 'CB-011', name: 'Ever Whipped (Opened)', cat: 'Ingredients & Consumables', unit: 'cartons', openingQty: 1, qty: 1, par: 2, packGrams: 1000, measureUnit: 'g', totalGrams: 1000, note: '1 opened carton' },
+      { id: 'DAVINCI_CHOCO', sku: 'CB-012', name: 'DaVinci Chocolate', cat: 'Ingredients & Consumables', unit: 'bottles', openingQty: 1, qty: 1, par: 2, packGrams: 750, measureUnit: 'g', totalGrams: 750, note: 'Chocolate sauce' },
+      { id: 'BLUEBERRY_SYRUP', sku: 'CB-013', name: 'Blueberry Syrup', cat: 'Ingredients & Consumables', unit: 'bottles', openingQty: 1, qty: 1, par: 1, packGrams: 750, measureUnit: 'g', totalGrams: 750, note: 'Flavor syrup' },
+      { id: 'LA_FRUTA_BLUEBERRY', sku: 'CB-014', name: 'La Fruta Blueberry', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 1, qty: 1, par: 1, packGrams: 1000, measureUnit: 'g', totalGrams: 1000, note: 'Fruit puree' },
+      { id: 'STRAWBERRY_SYRUP', sku: 'CB-015', name: 'Strawberry Syrup', cat: 'Ingredients & Consumables', unit: 'bottles', openingQty: 1, qty: 1, par: 1, packGrams: 750, measureUnit: 'g', totalGrams: 750, note: 'Flavor syrup' },
+      { id: 'STRAWBERRY_LA_FRUTA', sku: 'CB-016', name: 'Strawberry La Fruta', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 1, qty: 1, par: 1, packGrams: 1000, measureUnit: 'g', totalGrams: 1000, note: 'Fruit puree' },
+      { id: 'UBE_SYRUP', sku: 'CB-017', name: 'Ube Syrup', cat: 'Ingredients & Consumables', unit: 'bottles', openingQty: 1, qty: 1, par: 2, packGrams: 750, measureUnit: 'g', totalGrams: 750, note: 'Flavor syrup' },
+      { id: 'VANILLA_SYRUP', sku: 'CB-018', name: 'Vanilla Syrup', cat: 'Ingredients & Consumables', unit: 'bottles', openingQty: 1, qty: 1, par: 2, packGrams: 750, measureUnit: 'g', totalGrams: 750, note: 'Core syrup' },
+      { id: 'BLUE_AGAVE', sku: 'CB-019', name: 'Blue Agave', cat: 'Ingredients & Consumables', unit: 'bottles', openingQty: 2, qty: 2, par: 2, packGrams: 680, measureUnit: 'g', totalGrams: 1360, note: '1 opened, 1 unopened' },
+      { id: 'HONEY', sku: 'CB-020', name: 'Honey', cat: 'Ingredients & Consumables', unit: 'bottles', openingQty: 1, qty: 1, par: 1, packGrams: 500, measureUnit: 'g', totalGrams: 500, note: 'Sweetener' },
+      { id: 'REFINED_SUGAR', sku: 'CB-021', name: 'Refined Sugar', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 1, qty: 1, par: 2, packGrams: 1000, measureUnit: 'g', totalGrams: 1000, note: 'Sweetener' },
+      { id: 'CHOCO_POWDER', sku: 'CB-022', name: 'Premium Chocolate Powder', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 1, qty: 1, par: 2, packGrams: 1000, measureUnit: 'g', totalGrams: 1000, note: 'Frappe / hot cocoa base' },
+      { id: 'COOKIES_POWDER', sku: 'CB-023', name: 'Cookies & Cream Powder', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 1, qty: 1, par: 2, packGrams: 1000, measureUnit: 'g', totalGrams: 1000, note: 'Frappe powder' },
+      { id: 'JAVACHIP_POWDER', sku: 'CB-024', name: 'Java Chip Powder', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 1, qty: 1, par: 2, packGrams: 1000, measureUnit: 'g', totalGrams: 1000, note: 'Frappe powder' },
+      { id: 'CRUSHED_OREOS', sku: 'CB-025', name: 'Crushed Oreos', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 1, qty: 1, par: 2, packGrams: 454, measureUnit: 'g', totalGrams: 454, note: 'Topping / mix-in' },
+      { id: 'FRAPPE_BASE', sku: 'CB-026', name: 'Frappe Milk Emulsifier', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 1, qty: 1, par: 2, packGrams: 1000, measureUnit: 'g', totalGrams: 1000, note: 'Frappe stabilizer' },
+      { id: 'FRAPPE_CHARGERS', sku: 'CB-027', name: 'Frappe Chargers', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 2, qty: 2, par: 2, packGrams: 10, measureUnit: 'pcs', totalGrams: 20, note: '1 used, 1 unopened' },
+      { id: 'PREP_BARISTA', sku: 'CB-028', name: 'Barista Drink (Prepped)', cat: 'Crafted / Prepped Items', unit: 'cups', openingQty: 6, qty: 6, par: 4, packGrams: 1, measureUnit: 'pcs', totalGrams: 6, note: 'Prepped batch' },
+      { id: 'PREP_PB', sku: 'CB-029', name: 'Peanut Butter Latte (Prepped)', cat: 'Crafted / Prepped Items', unit: 'cups', openingQty: 6, qty: 6, par: 4, packGrams: 1, measureUnit: 'pcs', totalGrams: 6, note: 'Prepped batch' },
+      { id: 'PREP_BB_CC', sku: 'CB-030', name: 'Blueberry Cheesecake Latte (Prepped)', cat: 'Crafted / Prepped Items', unit: 'cups', openingQty: 2, qty: 2, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Prepped batch' },
+      { id: 'PREP_HONEY_OAT', sku: 'CB-031', name: 'Honey Oat Latte (Prepped)', cat: 'Crafted / Prepped Items', unit: 'cups', openingQty: 2, qty: 2, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Prepped batch' },
+      { id: 'PREP_UBE', sku: 'CB-032', name: 'Ube Latte (Prepped)', cat: 'Crafted / Prepped Items', unit: 'cups', openingQty: 2, qty: 2, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Prepped batch' },
+      { id: 'VANILLA_FOAM', sku: 'CB-033', name: 'Vanilla Foam (Single)', cat: 'Crafted / Prepped Items', unit: 'srv', openingQty: 2, qty: 2, par: 2, packGrams: 1, measureUnit: 'srv', totalGrams: 2, note: 'Prepped cold foam servings' },
+      { id: 'CHEESECAKE_FOAM', sku: 'CB-034', name: 'Cheesecake Foam (Single)', cat: 'Crafted / Prepped Items', unit: 'srv', openingQty: 1, qty: 1, par: 2, packGrams: 1, measureUnit: 'srv', totalGrams: 1, note: 'Prepped cold foam servings' },
+      { id: 'UBE_FOAM', sku: 'CB-035', name: 'Ube Foam (Single)', cat: 'Crafted / Prepped Items', unit: 'srv', openingQty: 1, qty: 1, par: 2, packGrams: 1, measureUnit: 'srv', totalGrams: 1, note: 'Prepped cold foam servings' },
+      { id: 'EQ_FRIDGE', sku: 'CB-036', name: 'Pastry Fridge', cat: 'Appliances & Equipment', unit: 'units', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Display & cold storage' },
+      { id: 'EQ_BLENDER', sku: 'CB-037', name: 'Blender', cat: 'Appliances & Equipment', unit: 'units', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Frappe station' },
+      { id: 'EQ_KETTLE', sku: 'CB-038', name: 'Kettle', cat: 'Appliances & Equipment', unit: 'units', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Hot water / pour-over' },
+      { id: 'EQ_MIXER', sku: 'CB-039', name: 'Hand Mixer', cat: 'Appliances & Equipment', unit: 'units', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Cold foam / whipping' },
+      { id: 'EQ_SCALE', sku: 'CB-040', name: 'Scale', cat: 'Appliances & Equipment', unit: 'units', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Digital espresso scale' },
+      { id: 'EQ_FROTHER', sku: 'CB-041', name: 'Frother', cat: 'Appliances & Equipment', unit: 'units', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Handheld milk frother' },
+      { id: 'EQ_TEA_DISP', sku: 'CB-042', name: 'Tea Dispenser', cat: 'Appliances & Equipment', unit: 'units', openingQty: 2, qty: 2, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Brewed tea dispensers' },
+      { id: 'TL_PF_SINGLE', sku: 'CB-043', name: 'Single Portafilter', cat: 'Espresso, Matcha & Barista Tools', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Espresso bar' },
+      { id: 'TL_PF_DUAL', sku: 'CB-044', name: 'Dual Portafilter', cat: 'Espresso, Matcha & Barista Tools', unit: 'pcs', openingQty: 2, qty: 2, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Espresso bar' },
+      { id: 'TL_TAMPER_YU', sku: 'CB-045', name: 'MHW-3BOMBER YU Series Force Impact Espresso Tamper', cat: 'Espresso, Matcha & Barista Tools', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Calibrated tamper' },
+      { id: 'TL_TAMPER_WOOD', sku: 'CB-046', name: 'Wooden-Handle Espresso Tamper', cat: 'Espresso, Matcha & Barista Tools', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Manual tamper' },
+      { id: 'TL_WDT', sku: 'CB-047', name: 'MHW-3BOMBER YU Series Cyclone WDT Tool', cat: 'Espresso, Matcha & Barista Tools', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Distribution tool' },
+      { id: 'TL_LEVELER', sku: 'CB-048', name: 'Coffee Distributor / Leveler', cat: 'Espresso, Matcha & Barista Tools', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Puck prep' },
+      { id: 'TL_KNOCKBOX', sku: 'CB-049', name: 'Knock Box', cat: 'Espresso, Matcha & Barista Tools', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Espresso puck disposal' },
+      { id: 'TL_PITCHER', sku: 'CB-050', name: 'Stainless Steel Milk Frothing Pitcher', cat: 'Espresso, Matcha & Barista Tools', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Steaming pitcher' },
+      { id: 'TL_BAR_MAT', sku: 'CB-051', name: 'Rubber Bar Mat', cat: 'Espresso, Matcha & Barista Tools', unit: 'pcs', openingQty: 5, qty: 5, par: 3, packGrams: 1, measureUnit: 'pcs', totalGrams: 5, note: 'Counter drip mats' },
+      { id: 'TL_JIGGER', sku: 'CB-052', name: 'Jigger', cat: 'Espresso, Matcha & Barista Tools', unit: 'pcs', openingQty: 2, qty: 2, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Syrup measurement' },
+      { id: 'TL_STIRRER', sku: 'CB-053', name: 'Stirrer', cat: 'Espresso, Matcha & Barista Tools', unit: 'pcs', openingQty: 3, qty: 3, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 3, note: 'Bar stirrers' },
+      { id: 'TL_MATCHA_BOWL', sku: 'CB-054', name: 'Matcha Bowl', cat: 'Espresso, Matcha & Barista Tools', unit: 'pcs', openingQty: 3, qty: 3, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 3, note: 'Chawan bowls' },
+      { id: 'TL_MATCHA_BRUSH', sku: 'CB-055', name: 'Matcha Brush', cat: 'Espresso, Matcha & Barista Tools', unit: 'pcs', openingQty: 2, qty: 2, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Chasen whisks' },
+      { id: 'TL_MATCHA_SPOON', sku: 'CB-056', name: 'Matcha Spoon', cat: 'Espresso, Matcha & Barista Tools', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Chashaku scoop' },
+      { id: 'KT_PREP_CUP', sku: 'CB-057', name: 'Steel Prep Cup', cat: 'Kitchen & Prep Utensils', unit: 'pcs', openingQty: 15, qty: 15, par: 10, packGrams: 1, measureUnit: 'pcs', totalGrams: 15, note: 'Portion & prep cups' },
+      { id: 'KT_KNIFE', sku: 'CB-058', name: 'Knife', cat: 'Kitchen & Prep Utensils', unit: 'pcs', openingQty: 5, qty: 5, par: 3, packGrams: 1, measureUnit: 'pcs', totalGrams: 5, note: 'Prep knives' },
+      { id: 'KT_STRAINER', sku: 'CB-059', name: 'Strainer', cat: 'Kitchen & Prep Utensils', unit: 'pcs', openingQty: 2, qty: 2, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Mesh strainers' },
+      { id: 'KT_FRUIT_STRAINER', sku: 'CB-060', name: 'Fruit Strainer', cat: 'Kitchen & Prep Utensils', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Puree / fruit strainer' },
+      { id: 'KT_TONG', sku: 'CB-061', name: 'Tong', cat: 'Kitchen & Prep Utensils', unit: 'pcs', openingQty: 2, qty: 2, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Pastry & ice tongs' },
+      { id: 'KT_CAN_OPENER', sku: 'CB-062', name: 'Can Opener', cat: 'Kitchen & Prep Utensils', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Prep tool' },
+      { id: 'KT_SCOOPER', sku: 'CB-063', name: 'Scooper', cat: 'Kitchen & Prep Utensils', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Ice / dry scoop' },
+      { id: 'KT_SCISSORS', sku: 'CB-064', name: 'Kitchen Scissors', cat: 'Kitchen & Prep Utensils', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Prep shears' },
+      { id: 'KT_CUTTING_BOARD', sku: 'CB-065', name: 'Cutting Board', cat: 'Kitchen & Prep Utensils', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Prep board' },
+      { id: 'KT_SILICONE_BRUSH', sku: 'CB-066', name: 'Silicone Brush', cat: 'Kitchen & Prep Utensils', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Pastry brush' },
+      { id: 'KT_GLASS_MEAS', sku: 'CB-067', name: 'Glass Measuring Cup', cat: 'Kitchen & Prep Utensils', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Liquid measuring' },
+      { id: 'KT_MEAS_CUP_SET', sku: 'CB-068', name: 'Measuring Cup Set', cat: 'Kitchen & Prep Utensils', unit: 'sets', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Dry measuring set' },
+      { id: 'KT_MEAS_TBSP_SET', sku: 'CB-069', name: 'Measuring Tablespoon Set', cat: 'Kitchen & Prep Utensils', unit: 'sets', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Spoon measuring set' },
+      { id: 'ST_SPICE_JAR', sku: 'CB-070', name: 'Spice Jar', cat: 'Storage, Jars & Squeeze Bottles', unit: 'pcs', openingQty: 10, qty: 10, par: 6, packGrams: 1, measureUnit: 'pcs', totalGrams: 10, note: 'Toppings / powders' },
+      { id: 'ST_BIG_JAR', sku: 'CB-071', name: 'Big Jar', cat: 'Storage, Jars & Squeeze Bottles', unit: 'pcs', openingQty: 2, qty: 2, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Bulk dry storage' },
+      { id: 'ST_SMALL_JAR', sku: 'CB-072', name: 'Small Jar', cat: 'Storage, Jars & Squeeze Bottles', unit: 'pcs', openingQty: 2, qty: 2, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Small batch storage' },
+      { id: 'ST_FIFO_BOTTLE', sku: 'CB-073', name: 'FIFO Squeeze Bottle', cat: 'Storage, Jars & Squeeze Bottles', unit: 'pcs', openingQty: 4, qty: 4, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 4, note: 'First-in first-out sauce' },
+      { id: 'ST_SQ_BOTTLE', sku: 'CB-074', name: 'Square Wide-Mouth Squeeze Bottle', cat: 'Storage, Jars & Squeeze Bottles', unit: 'pcs', openingQty: 2, qty: 2, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Thick sauce bottle' },
+      { id: 'ST_PT_BOTTLE', sku: 'CB-075', name: 'Pointed-Tip Squeeze Bottle', cat: 'Storage, Jars & Squeeze Bottles', unit: 'pcs', openingQty: 2, qty: 2, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Latte art / drizzle' },
+      { id: 'ST_SM_RND_BOTTLE', sku: 'CB-076', name: 'Small Round Squeeze Bottle (Tethered Cap)', cat: 'Storage, Jars & Squeeze Bottles', unit: 'pcs', openingQty: 2, qty: 2, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Syrup / garnish bottle' },
+      { id: 'ST_FLIP_BOTTLE', sku: 'CB-077', name: 'Round Flip-Top Squeeze Bottle', cat: 'Storage, Jars & Squeeze Bottles', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Syrup dispenser' },
+      { id: 'ST_CLR_FLIP', sku: 'CB-078', name: 'Small Clear Flip-Top Dispenser Bottle', cat: 'Storage, Jars & Squeeze Bottles', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Honey / agave bottle' },
+      { id: 'ST_WIRE_RACK', sku: 'CB-079', name: 'Stainless Steel Wire Rack', cat: 'Storage, Jars & Squeeze Bottles', unit: 'units', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Bottle & syrup organizer' },
+      { id: 'GL_PINK_GLASS', sku: 'CB-080', name: 'Pink Glass', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 24, qty: 24, par: 15, packGrams: 1, measureUnit: 'pcs', totalGrams: 24, note: 'Dine-in cold drinks' },
+      { id: 'GL_8OZ_GLASS', sku: 'CB-081', name: '8 oz Glass', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 24, qty: 24, par: 15, packGrams: 1, measureUnit: 'pcs', totalGrams: 24, note: 'Dine-in glassware' },
+      { id: 'GL_12OZ_MUG', sku: 'CB-082', name: '12 oz Mug', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 6, qty: 6, par: 4, packGrams: 1, measureUnit: 'pcs', totalGrams: 6, note: 'Dine-in hot drinks' },
+      { id: 'GL_16OZ_MUG', sku: 'CB-083', name: '16 oz Mug', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 5, qty: 5, par: 4, packGrams: 1, measureUnit: 'pcs', totalGrams: 5, note: 'Dine-in large hot drinks' },
+      { id: 'GL_PINK_RIBBON', sku: 'CB-084', name: 'Pink Ribbon Mug', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 6, qty: 6, par: 4, packGrams: 1, measureUnit: 'pcs', totalGrams: 6, note: 'Specialty dine-in mug' },
+      { id: 'GL_SHOT_GLASS', sku: 'CB-085', name: 'Espresso Shot Glass', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 4, qty: 4, par: 3, packGrams: 1, measureUnit: 'pcs', totalGrams: 4, note: 'Shot extraction' },
+      { id: 'GL_SHOT_WOOD', sku: 'CB-086', name: 'Glass Espresso Shot Cup (Wood Handle)', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 3, qty: 3, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 3, note: 'Spouted shot glass' },
+      { id: 'GL_PITCHER', sku: 'CB-087', name: 'Water Pitcher', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 7, qty: 7, par: 4, packGrams: 1, measureUnit: 'pcs', totalGrams: 7, note: 'Service water pitchers' },
+      { id: 'GL_GREEN_PLATE', sku: 'CB-088', name: 'Green Plate', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 10, qty: 10, par: 6, packGrams: 1, measureUnit: 'pcs', totalGrams: 10, note: 'Dine-in pastry plate' },
+      { id: 'GL_WHITE_PLATE', sku: 'CB-089', name: 'White Plate', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 10, qty: 10, par: 6, packGrams: 1, measureUnit: 'pcs', totalGrams: 10, note: 'Dine-in pastry plate' },
+      { id: 'GL_BLUE_PLATE', sku: 'CB-090', name: 'Blue Plate', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 10, qty: 10, par: 6, packGrams: 1, measureUnit: 'pcs', totalGrams: 10, note: 'Dine-in pastry plate' },
+      { id: 'GL_PINK_PLATE', sku: 'CB-091', name: 'Pink Plate', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 10, qty: 10, par: 6, packGrams: 1, measureUnit: 'pcs', totalGrams: 10, note: 'Dine-in pastry plate' },
+      { id: 'GL_BLACK_BOWL', sku: 'CB-092', name: 'Black Bowl', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 10, qty: 10, par: 6, packGrams: 1, measureUnit: 'pcs', totalGrams: 10, note: 'Dine-in bowl' },
+      { id: 'GL_BIG_SAUCER', sku: 'CB-093', name: 'Big Saucer', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 6, qty: 6, par: 4, packGrams: 1, measureUnit: 'pcs', totalGrams: 6, note: 'Large saucer' },
+      { id: 'GL_MED_SAUCER', sku: 'CB-094', name: 'Medium Saucer', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 6, qty: 6, par: 4, packGrams: 1, measureUnit: 'pcs', totalGrams: 6, note: 'Medium saucer' },
+      { id: 'GL_SM_SAUCER', sku: 'CB-095', name: 'Small Saucer', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 4, qty: 4, par: 3, packGrams: 1, measureUnit: 'pcs', totalGrams: 4, note: 'Espresso saucer' },
+      { id: 'GL_BIG_TRAY', sku: 'CB-096', name: 'Big Tray', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 5, qty: 5, par: 3, packGrams: 1, measureUnit: 'pcs', totalGrams: 5, note: 'Serving tray' },
+      { id: 'GL_SM_TRAY', sku: 'CB-097', name: 'Small Tray', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 4, qty: 4, par: 3, packGrams: 1, measureUnit: 'pcs', totalGrams: 4, note: 'Serving tray' },
+      { id: 'GL_SPOON_FORK', sku: 'CB-098', name: 'Spoon and Fork', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pairs', openingQty: 29, qty: 29, par: 20, packGrams: 1, measureUnit: 'pcs', totalGrams: 29, note: 'Dine-in cutlery' },
+      { id: 'GL_TEASPOON', sku: 'CB-099', name: 'Teaspoon', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 18, qty: 18, par: 12, packGrams: 1, measureUnit: 'pcs', totalGrams: 18, note: 'Dine-in coffee spoon' },
+      { id: 'GL_VOTES_FORK', sku: 'CB-100', name: 'Votes Fork', cat: 'Glassware, Mugs, Tableware & Cutlery', unit: 'pcs', openingQty: 2, qty: 2, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Dessert fork' },
+      { id: 'CUP_16OZ', sku: 'CB-101', name: '16 oz Cups', cat: 'Disposables & Packaging', unit: 'pcs', openingQty: 100, qty: 100, par: 40, packGrams: 1, measureUnit: 'pcs', totalGrams: 100, note: 'Auto-linked to Cups Per Day' },
+      { id: 'CUP_12OZ', sku: 'CB-102', name: '12 oz Cups', cat: 'Disposables & Packaging', unit: 'pcs', openingQty: 50, qty: 50, par: 30, packGrams: 1, measureUnit: 'pcs', totalGrams: 50, note: 'Auto-linked to Cups Per Day' },
+      { id: 'LID_ICED', sku: 'CB-103', name: 'Iced Drink Lids', cat: 'Disposables & Packaging', unit: 'pcs', openingQty: 100, qty: 100, par: 40, packGrams: 1, measureUnit: 'pcs', totalGrams: 100, note: 'Auto-linked to Cups Per Day' },
+      { id: 'LID_FRAPPE', sku: 'CB-104', name: 'Frappe Lids', cat: 'Disposables & Packaging', unit: 'pcs', openingQty: 50, qty: 50, par: 20, packGrams: 1, measureUnit: 'pcs', totalGrams: 50, note: 'Auto-linked to Cups Per Day' },
+      { id: 'CUP_HOT', sku: 'CB-105', name: 'Hot Drink Cups', cat: 'Disposables & Packaging', unit: 'pcs', openingQty: 50, qty: 50, par: 25, packGrams: 1, measureUnit: 'pcs', totalGrams: 50, note: 'Auto-linked to Cups Per Day' },
+      { id: 'LID_HOT', sku: 'CB-106', name: 'Hot Drink Lids', cat: 'Disposables & Packaging', unit: 'pcs', openingQty: 49, qty: 49, par: 25, packGrams: 1, measureUnit: 'pcs', totalGrams: 49, note: 'Auto-linked to Cups Per Day' },
+      { id: 'THIN_STRAWS', sku: 'CB-107', name: 'Thin Straws', cat: 'Disposables & Packaging', unit: 'pcs', openingQty: 188, qty: 188, par: 60, packGrams: 1, measureUnit: 'pcs', totalGrams: 188, note: 'Auto-linked to Cups Per Day' },
+      { id: 'PK_TAKEOUT_COVER', sku: 'CB-108', name: 'Coffee Take-Out Cover', cat: 'Disposables & Packaging', unit: 'packs', openingQty: 1, qty: 1, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Cup carrier / cover' },
+      { id: 'PK_PASTRY_PAPER', sku: 'CB-109', name: 'Pastry Paper', cat: 'Disposables & Packaging', unit: 'packs', openingQty: 2, qty: 2, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Wax / pastry liners' },
+      { id: 'PK_CAKE_ORG', sku: 'CB-110', name: 'Sliced Cake Organizer', cat: 'Disposables & Packaging', unit: 'packs', openingQty: 1, qty: 1, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Cake box / organizer' },
+      { id: 'CL_KITCHEN_TOWEL', sku: 'CB-111', name: 'Kitchen Towel', cat: 'Cleaning & Paper Supplies', unit: 'packs', openingQty: 10, qty: 10, par: 4, packGrams: 1, measureUnit: 'pcs', totalGrams: 10, note: 'Bar & kitchen wipes' },
+      { id: 'CL_TISSUE', sku: 'CB-112', name: 'Tissue', cat: 'Cleaning & Paper Supplies', unit: 'packs', openingQty: 2, qty: 2, par: 3, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Customer napkins' },
+      { id: 'CL_GRAY_TOWEL', sku: 'CB-113', name: 'Gray Towel', cat: 'Cleaning & Paper Supplies', unit: 'pcs', openingQty: 6, qty: 6, par: 4, packGrams: 1, measureUnit: 'pcs', totalGrams: 6, note: 'Counter microfiber' },
+      { id: 'CL_RED_TOWEL', sku: 'CB-114', name: 'Red Towel', cat: 'Cleaning & Paper Supplies', unit: 'pcs', openingQty: 6, qty: 6, par: 4, packGrams: 1, measureUnit: 'pcs', totalGrams: 6, note: 'Steam wand / bar cloth' },
+      { id: 'CL_CLEANER_POD', sku: 'CB-115', name: 'All-Purpose Cleaner Pod', cat: 'Cleaning & Paper Supplies', unit: 'pcs', openingQty: 1, qty: 1, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Cleaning concentrate' },
+      { id: 'CL_SPRAY_BOTTLE', sku: 'CB-116', name: 'Spray Bottle', cat: 'Cleaning & Paper Supplies', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Sanitizer / cleaner spray' },
+      { id: 'CL_ORGANIZER', sku: 'CB-117', name: 'Cleaning Organizer', cat: 'Cleaning & Paper Supplies', unit: 'units', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Caddy / storage' },
+      { id: 'OP_WALKIE', sku: 'CB-118', name: 'Walkie-Talkie (with Charger & Headset)', cat: 'POS, Operations & Office Supplies', unit: 'sets', openingQty: 4, qty: 4, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 4, note: 'Staff communication' },
+      { id: 'OP_CASH_DISP', sku: 'CB-119', name: 'POS Cash Dispenser', cat: 'POS, Operations & Office Supplies', unit: 'units', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Cash drawer' },
+      { id: 'OP_RECEIPT_PRINTER', sku: 'CB-120', name: 'POS Receipt', cat: 'POS, Operations & Office Supplies', unit: 'units', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Thermal receipt printer' },
+      { id: 'OP_RECEIPT_PAPER', sku: 'CB-121', name: 'POS Receipt Paper', cat: 'POS, Operations & Office Supplies', unit: 'packs', openingQty: 2, qty: 2, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Thermal rolls' },
+      { id: 'OP_CASH_VOUCHER', sku: 'CB-122', name: 'Cash Voucher', cat: 'POS, Operations & Office Supplies', unit: 'packs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Operations pad' },
+      { id: 'OP_PETTY_VOUCHER', sku: 'CB-123', name: 'Petty Cash Voucher', cat: 'POS, Operations & Office Supplies', unit: 'packs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Operations pad' },
+      { id: 'OP_CALCULATOR', sku: 'CB-124', name: 'Calculator', cat: 'POS, Operations & Office Supplies', unit: 'units', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Counter calculator' },
+      { id: 'OP_PORTFOLIO', sku: 'CB-125', name: 'Portfolio', cat: 'POS, Operations & Office Supplies', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Document folder' },
+      { id: 'OP_STAPLER', sku: 'CB-126', name: 'Stapler', cat: 'POS, Operations & Office Supplies', unit: 'pcs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Counter stationery' },
+      { id: 'OP_STAPLES', sku: 'CB-127', name: 'Staples', cat: 'POS, Operations & Office Supplies', unit: 'packs', openingQty: 3, qty: 3, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 3, note: 'Staple wire boxes' },
+      { id: 'OP_CHALK_MARKER', sku: 'CB-128', name: 'Chalk Marker', cat: 'POS, Operations & Office Supplies', unit: 'pcs', openingQty: 5, qty: 5, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 5, note: 'Menu board markers' },
+      { id: 'OP_NIB_MARKER', sku: 'CB-129', name: 'Long-Nib Marker', cat: 'POS, Operations & Office Supplies', unit: 'pcs', openingQty: 3, qty: 3, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 3, note: 'Cup labeling marker' },
+      { id: 'OP_BALLPEN', sku: 'CB-130', name: 'Black Ballpen', cat: 'POS, Operations & Office Supplies', unit: 'pcs', openingQty: 3, qty: 3, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 3, note: 'Counter pens' },
+      { id: 'OP_STICKY_NOTES', sku: 'CB-131', name: 'Sticky Notes', cat: 'POS, Operations & Office Supplies', unit: 'pads', openingQty: 3, qty: 3, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 3, note: 'Order / prep notes' },
+      { id: 'OP_MASKING_TAPE', sku: 'CB-132', name: 'Masking Tape', cat: 'POS, Operations & Office Supplies', unit: 'rolls', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Labeling / sealing' },
+      { id: 'OP_SCOTCH_TAPE', sku: 'CB-133', name: 'Scotch Tape', cat: 'POS, Operations & Office Supplies', unit: 'rolls', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Counter stationery' },
+      { id: 'OP_CLIPS_SM', sku: 'CB-134', name: 'Paper Clips (Small)', cat: 'POS, Operations & Office Supplies', unit: 'packs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Stationery' },
+      { id: 'OP_CLIPS_BG', sku: 'CB-135', name: 'Paper Clips (Big)', cat: 'POS, Operations & Office Supplies', unit: 'packs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Stationery' },
+      { id: 'OP_COIN_ENV', sku: 'CB-136', name: 'Coin Envelope', cat: 'POS, Operations & Office Supplies', unit: 'packs', openingQty: 5, qty: 5, par: 2, packGrams: 1, measureUnit: 'pcs', totalGrams: 5, note: 'Register sorting' },
+      { id: 'OP_WHITE_ENV', sku: 'CB-137', name: 'White Envelope', cat: 'POS, Operations & Office Supplies', unit: 'packs', openingQty: 2, qty: 2, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Admin / receipts' },
+      { id: 'OP_QUARTER_PAPER', sku: 'CB-138', name: '1/4 Paper', cat: 'POS, Operations & Office Supplies', unit: 'packs', openingQty: 2, qty: 2, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 2, note: 'Order pads' },
+      { id: 'OP_A4_PAPER', sku: 'CB-139', name: 'A4 Paper', cat: 'POS, Operations & Office Supplies', unit: 'packs', openingQty: 1, qty: 1, par: 1, packGrams: 1, measureUnit: 'pcs', totalGrams: 1, note: 'Admin printing' },
+      { id: 'ALL_PURPOSE_CREAM', sku: 'CB-140', name: 'All-Purpose Cream', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 4, qty: 4, par: 2, packGrams: 250, measureUnit: 'g', totalGrams: 1000, note: '250g/ml pack for Barista Drink' },
+      { id: 'PEANUT_BUTTER', sku: 'CB-141', name: 'Peanut Butter', cat: 'Ingredients & Consumables', unit: 'jars', openingQty: 2, qty: 2, par: 1, packGrams: 500, measureUnit: 'g', totalGrams: 1000, note: '500g jar for Peanut Butter Latte' },
+      { id: 'BROWN_SUGAR', sku: 'CB-142', name: 'Brown Sugar', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 2, qty: 2, par: 1, packGrams: 1000, measureUnit: 'g', totalGrams: 2000, note: '1,000g pack for Brown Sugar Latte' },
+      { id: 'CHEESECAKE_MIX', sku: 'CB-143', name: 'Cheesecake Base', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 2, qty: 2, par: 1, packGrams: 500, measureUnit: 'g', totalGrams: 1000, note: '500g tub for Cheesecake Foam' },
+      { id: 'CHOCO_CHIPS', sku: 'CB-144', name: 'Chocolate Chips', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 2, qty: 2, par: 1, packGrams: 500, measureUnit: 'g', totalGrams: 1000, note: '500g pack for Java Chip Frappe' },
+      { id: 'HOJICHA_POWDER', sku: 'CB-145', name: 'Hojicha Powder', cat: 'Ingredients & Consumables', unit: 'packs', openingQty: 1, qty: 1, par: 1, packGrams: 500, measureUnit: 'g', totalGrams: 500, note: '500g roasted green tea powder' },
+      { id: 'BANANA_PUDDING', sku: 'CB-146', name: 'Banana Pudding', cat: 'Ingredients & Consumables', unit: 'tubs', openingQty: 2, qty: 2, par: 1, packGrams: 500, measureUnit: 'g', totalGrams: 1000, note: '500g tub for Matcha Banana Pudding' }
+    ];
+
+    /* =========================================================================
+       2. CHILL BEAN MASTER RECIPE GUIDE (ALL 29 DRINKS — ZERO PRICES)
+       ========================================================================= */
+    const DEFAULT_RECIPES = [
+      { id: 'R01', name: 'Americano', category: 'Hot Espresso', cupType: 'HOT', dineIn: '12 oz Mug', notes: '18g Espresso shot + hot water', ingredients: { COFFEE_BEANS: 18 } },
+      { id: 'R02', name: 'Cafe Latte', category: 'Hot Espresso', cupType: 'HOT', dineIn: '12 oz Mug', notes: '18g Espresso shot + 150g steamed whole milk', ingredients: { COFFEE_BEANS: 18, WHOLE_MILK: 150 } },
+      { id: 'R03', name: 'Cappuccino', category: 'Hot Espresso', cupType: 'HOT', dineIn: '12 oz Mug', notes: '18g Espresso + 150g steamed whole milk w/ thick microfoam', ingredients: { COFFEE_BEANS: 18, WHOLE_MILK: 150 } },
+      { id: 'R04', name: 'Cortado', category: 'Hot Espresso', cupType: 'HOT', dineIn: 'Espresso Shot Glass', notes: '18g Espresso + 60g warm steamed milk (1:1 ratio)', ingredients: { COFFEE_BEANS: 18, WHOLE_MILK: 60 } },
+      { id: 'R05', name: 'Mochaccino', category: 'Hot Espresso', cupType: 'HOT', dineIn: '12 oz Mug', notes: '20g (2 pumps) DaVinci choco + 18g espresso + 150g whole milk', ingredients: { COFFEE_BEANS: 18, DAVINCI_CHOCO: 20, WHOLE_MILK: 150 } },
+      { id: 'R06', name: 'Spanish Latte (Hot)', category: 'Hot Espresso', cupType: 'HOT', dineIn: '12 oz Mug', notes: '18g Espresso + 25g condensed milk + 150g steamed whole milk', ingredients: { COFFEE_BEANS: 18, CONDENSED_MILK: 25, WHOLE_MILK: 150 } },
+
+      { id: 'R07', name: 'Brown Sugar Latte with Cold Foam', category: 'Cold Espresso', cupType: 'COLD16', dineIn: 'Pink Glass', notes: 'Froth 25g brown sugar into 18g espresso + 150g whole milk + Vanilla Foam', ingredients: { COFFEE_BEANS: 18, BROWN_SUGAR: 25, WHOLE_MILK: 150, VANILLA_FOAM: 1 } },
+      { id: 'R08', name: 'Spanish Latte (Iced)', category: 'Cold Espresso', cupType: 'COLD16', dineIn: 'Pink Glass', notes: '25g condensed milk + 150g whole milk over ice + 18g espresso shot', ingredients: { COFFEE_BEANS: 18, CONDENSED_MILK: 25, WHOLE_MILK: 150 } },
+      { id: 'R09', name: 'Ube Cloud Latte', category: 'Cold Espresso', cupType: 'COLD16', dineIn: 'Pink Glass', notes: '30g (3 pumps) ube syrup + 150g whole milk + 18g espresso + Ube Foam', ingredients: { COFFEE_BEANS: 18, UBE_SYRUP: 30, WHOLE_MILK: 150, UBE_FOAM: 1 } },
+      { id: 'R10', name: 'Honey Oat Latte with Cold Foam', category: 'Cold Espresso', cupType: 'COLD16', dineIn: 'Pink Glass', notes: '30g honey + 150g oat milk over ice + 18g espresso + Vanilla Foam', ingredients: { COFFEE_BEANS: 18, HONEY: 30, OAT_MILK: 150, VANILLA_FOAM: 1 } },
+      { id: 'R11', name: 'Cold Foam Vanilla Latte', category: 'Cold Espresso', cupType: 'COLD16', dineIn: 'Pink Glass', notes: '20g vanilla syrup + 150g whole milk over ice + 18g espresso + Vanilla Foam', ingredients: { COFFEE_BEANS: 18, VANILLA_SYRUP: 20, WHOLE_MILK: 150, VANILLA_FOAM: 1 } },
+      { id: 'R12', name: 'Barista Drink', category: 'Cold Espresso', cupType: 'COLD16', dineIn: 'Pink Glass', notes: '40g all-purpose cream + 30g condensed + 10g vanilla + 150g milk + 18g espresso', ingredients: { COFFEE_BEANS: 18, ALL_PURPOSE_CREAM: 40, CONDENSED_MILK: 30, VANILLA_SYRUP: 10, WHOLE_MILK: 150 } },
+      { id: 'R13', name: 'Peanut Butter Latte', category: 'Cold Espresso', cupType: 'COLD16', dineIn: 'Pink Glass', notes: '20g peanut butter + 25g condensed + 18g espresso + 150ml milk + Salted Vanilla Foam', ingredients: { COFFEE_BEANS: 18, PEANUT_BUTTER: 20, CONDENSED_MILK: 25, WHOLE_MILK: 150, VANILLA_FOAM: 1 } },
+
+      { id: 'R14', name: 'Blueberry Cheesecake Latte', category: 'Cheesecake Series', cupType: 'COLD16', dineIn: 'Pink Glass', notes: '30g (3 pumps) blueberry syrup + 150g whole milk + 18g espresso + Cheesecake Foam', ingredients: { COFFEE_BEANS: 18, BLUEBERRY_SYRUP: 30, WHOLE_MILK: 150, CHEESECAKE_FOAM: 1 } },
+      { id: 'R15', name: 'Strawberry Cheesecake Latte', category: 'Cheesecake Series', cupType: 'COLD16', dineIn: 'Pink Glass', notes: '30g (3 pumps) strawberry syrup + 150g whole milk + 18g espresso + Cheesecake Foam', ingredients: { COFFEE_BEANS: 18, STRAWBERRY_SYRUP: 30, WHOLE_MILK: 150, CHEESECAKE_FOAM: 1 } },
+
+      { id: 'R16', name: 'Strawberry Frappe', category: 'Frappe Drinks', cupType: 'FRAPPE16', dineIn: 'Pink Glass', notes: 'Base (120g milk + 30g Frappe Milk base) + 30g (3 pumps) strawberry syrup', ingredients: { WHOLE_MILK: 120, FRAPPE_BASE: 30, STRAWBERRY_SYRUP: 30 } },
+      { id: 'R17', name: 'Ube Frappe', category: 'Frappe Drinks', cupType: 'FRAPPE16', dineIn: 'Pink Glass', notes: 'Base (120g milk + 30g Frappe Milk base) + 30g (3 pumps) ube syrup', ingredients: { WHOLE_MILK: 120, FRAPPE_BASE: 30, UBE_SYRUP: 30 } },
+      { id: 'R18', name: 'Chocolate Frappe', category: 'Frappe Drinks', cupType: 'FRAPPE16', dineIn: 'Pink Glass', notes: 'Base + 30g (2 scoops) Premium Choco powder', ingredients: { WHOLE_MILK: 120, FRAPPE_BASE: 30, CHOCO_POWDER: 30 } },
+      { id: 'R19', name: 'Java Chip Frappe', category: 'Frappe Drinks', cupType: 'FRAPPE16', dineIn: 'Pink Glass', notes: 'Base + 30g (2 scoops) Java Chip powder + 15g chocolate chips', ingredients: { WHOLE_MILK: 120, FRAPPE_BASE: 30, JAVACHIP_POWDER: 30, CHOCO_CHIPS: 15 } },
+      { id: 'R20', name: 'Cookies & Cream Frappe', category: 'Frappe Drinks', cupType: 'FRAPPE16', dineIn: 'Pink Glass', notes: 'Base + 30g C&C powder + 25g crushed Oreo + 30g whipped cream', ingredients: { WHOLE_MILK: 120, FRAPPE_BASE: 30, COOKIES_POWDER: 30, CRUSHED_OREOS: 25, WHIP_TOPPING: 30 } },
+
+      { id: 'R21', name: 'Ube Au Lait', category: 'Non-Coffee Favorites', cupType: 'COLD12', dineIn: '8 oz Glass', notes: '100g milk + 30g (3 pumps) ube syrup over ice', ingredients: { WHOLE_MILK: 100, UBE_SYRUP: 30 } },
+      { id: 'R22', name: 'Strawberry Au Lait', category: 'Non-Coffee Favorites', cupType: 'COLD12', dineIn: '8 oz Glass', notes: '100g milk + 30g (3 pumps) strawberry syrup over ice', ingredients: { WHOLE_MILK: 100, STRAWBERRY_SYRUP: 30 } },
+      { id: 'R23', name: 'Chocolat Au Lait', category: 'Non-Coffee Favorites', cupType: 'COLD12', dineIn: '8 oz Glass', notes: '100g milk + 30g (3 pumps) DaVinci chocolate syrup over ice', ingredients: { WHOLE_MILK: 100, DAVINCI_CHOCO: 30 } },
+      { id: 'R24', name: 'House Blend Iced Tea', category: 'Non-Coffee Favorites', cupType: 'COLD12', dineIn: 'Pink Glass & Pink Tray', notes: '25g House Blend Iced Tea mix (Serve in pink cup and pink tray)', ingredients: { ICED_TEA_POWDER: 25 } },
+      { id: 'R25', name: "Ethan's Drink (Hot Only)", category: 'Non-Coffee Favorites', cupType: 'HOT', dineIn: '12 oz Mug', notes: '150g full cream milk steamed to lukewarm + 15g (1/2 jigger) vanilla syrup', ingredients: { WHOLE_MILK: 150, VANILLA_SYRUP: 15 } },
+
+      { id: 'R26', name: 'Matcha Latte', category: 'Matcha & Hojicha', cupType: 'COLD16', dineIn: 'Pink Glass', notes: '4g Matcha Powder (1 kg) + 150g whole milk + 15g Blue Agave', ingredients: { MATCHA_POWDER: 4, WHOLE_MILK: 150, BLUE_AGAVE: 15 } },
+      { id: 'R27', name: 'Matcha Strawberry', category: 'Matcha & Hojicha', cupType: 'COLD16', dineIn: 'Pink Glass', notes: '4g Matcha Powder + 30g Strawberry La Fruta + 150g whole milk', ingredients: { MATCHA_POWDER: 4, STRAWBERRY_LA_FRUTA: 30, WHOLE_MILK: 150 } },
+      { id: 'R28', name: 'Matcha with Banana Pudding', category: 'Matcha & Hojicha', cupType: 'COLD16', dineIn: 'Pink Glass', notes: '4g Matcha Powder + 150g whole milk + 40g Banana Pudding', ingredients: { MATCHA_POWDER: 4, WHOLE_MILK: 150, BANANA_PUDDING: 40 } },
+      { id: 'R29', name: 'Hojicha', category: 'Matcha & Hojicha', cupType: 'COLD16', dineIn: 'Pink Glass', notes: '4g Hojicha Powder + 150g whole milk + 15g Blue Agave', ingredients: { HOJICHA_POWDER: 4, WHOLE_MILK: 150, BLUE_AGAVE: 15 } }
+    ];
+
+    const CUP_MAPPING = {
+      HOT: { label: 'Hot Drink Cup + Hot Lid', items: { CUP_HOT: 1, LID_HOT: 1 }, bucket: 'hotCups', hotLids: 1, icedLids: 0, frappeLids: 0, straws: 0 },
+      COLD12: { label: '12 oz Cup + Iced Lid + Straw', items: { CUP_12OZ: 1, LID_ICED: 1, THIN_STRAWS: 1 }, bucket: 'cold12Cups', hotLids: 0, icedLids: 1, frappeLids: 0, straws: 1 },
+      COLD16: { label: '16 oz Cup + Iced Lid + Straw', items: { CUP_16OZ: 1, LID_ICED: 1, THIN_STRAWS: 1 }, bucket: 'cold16Cups', hotLids: 0, icedLids: 1, frappeLids: 0, straws: 1 },
+      FRAPPE16: { label: '16 oz Cup + Frappe Lid + Straw', items: { CUP_16OZ: 1, LID_FRAPPE: 1, THIN_STRAWS: 1 }, bucket: 'cold16Cups', hotLids: 0, icedLids: 0, frappeLids: 1, straws: 1 }
+    };
+
+    /* =========================================================================
+       3. APPLICATION STATE & STORAGE HELPERS
+       ========================================================================= */
+    let appState = {
+      inventory: [],
+      recipes: [],
+      logs: [],
+      movements: [],
+      batchQueue: [],
+      selectedCategory: 'ALL'
+    };
+
+    let dailyCupsChart = null;
+    let ingredientMixChart = null;
+
+    function getTodayISO() {
+      const el = document.getElementById('active-shift-date');
+      return el && el.value ? el.value : '2026-12-15';
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          appState.inventory = parsed.inventory || JSON.parse(JSON.stringify(DEFAULT_INVENTORY));
+          appState.recipes = parsed.recipes || JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+          appState.logs = parsed.logs || [];
+          appState.movements = parsed.movements || [];
+          return;
+        } catch (e) {
+          console.warn('Resetting corrupted state:', e);
+        }
+      }
+      appState.inventory = JSON.parse(JSON.stringify(DEFAULT_INVENTORY));
+      appState.recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+      appState.logs = [];
+      appState.movements = [];
+      seedInitialShiftDeduction();
+      saveState();
+    }
+
+    function seedInitialShiftDeduction() {
+      const sampleBatch = [
+        { recipeId: 'R08', qty: 2 }, // 2x Spanish Latte (Iced)
+        { recipeId: 'R26', qty: 1 }, // 1x Matcha Latte (4g Matcha deducted from 1kg)
+        { recipeId: 'R02', qty: 1 }  // 1x Cafe Latte (Hot)
+      ];
+      processDeductionSilently('2026-12-15', 'TAKEOUT', sampleBatch);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        inventory: appState.inventory,
+        recipes: appState.recipes,
+        logs: appState.logs,
+        movements: appState.movements
+      }));
+    }
+
+    function showToast(msg) {
+      document.getElementById('cbToastMsg').textContent = msg;
+      const toastEl = document.getElementById('cbToast');
+      const toast = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3200 });
+      toast.show();
+    }
+
+    function getInvItem(id) {
+      return appState.inventory.find(i => i.id === id);
+    }
+
+    function getRecipeTotalMass(recipe) {
+      return Object.entries(recipe.ingredients).reduce((sum, [invId, amt]) => {
+        const item = getInvItem(invId);
+        return sum + (item && item.measureUnit === 'g' ? amt : 0);
+      }, 0);
+    }
+
+    /* =========================================================================
+       4. LOADING SCREEN CONTROLLER
+       ========================================================================= */
+    function initLoader() {
+      const loader = document.getElementById('pom-loader');
+      const bar = document.getElementById('loader-progress-bar');
+      const pct = document.getElementById('loader-percent');
+      const status = document.getElementById('loader-status-text');
+      const skipBtn = document.getElementById('btn-skip-loader');
+
+      const messages = [
+        'Loading 1 kg Matcha Powder & 2 kg Coffee Beans...',
+        'Calibrating Gram-Based Recipe Auto-Deductions...',
+        'Counting 16 oz, 12 oz & Hot Drink Cups...',
+        'Preparing Pomeranian Supply Chain System!'
+      ];
+
+      let progress = 0;
+      const timer = setInterval(() => {
+        progress += 15;
+        if (progress > 100) progress = 100;
+        bar.style.width = progress + '%';
+        pct.textContent = progress + '%';
+        status.textContent = messages[Math.min(Math.floor(progress / 28), messages.length - 1)];
+
+        if (progress >= 100) {
+          clearInterval(timer);
+          setTimeout(() => loader.classList.add('hidden'), 420);
+        }
+      }, 200);
+
+      skipBtn.addEventListener('click', () => {
+        clearInterval(timer);
+        loader.classList.add('hidden');
+      });
+    }
+
+    /* =========================================================================
+       5. AUTO-DEDUCT ORDER STOCKS & BATCH FOAM PREP LOGIC
+       ========================================================================= */
+    function renderLiveStockStrip() {
+      const trackedIds = ['CUP_16OZ', 'CUP_12OZ', 'CUP_HOT', 'LID_ICED', 'LID_FRAPPE', 'COFFEE_BEANS', 'MATCHA_POWDER', 'WHOLE_MILK'];
+      const strip = document.getElementById('live-stock-strip');
+      strip.innerHTML = trackedIds.map(id => {
+        const item = getInvItem(id);
+        if (!item) return '';
+        const units = item.totalGrams / item.packGrams;
+        const isLow = units <= item.par;
+        const displayVal = item.measureUnit === 'g'
+          ? `${item.totalGrams.toLocaleString()}g`
+          : `${Math.round(item.totalGrams)} ${item.measureUnit}`;
+
+        return `
+          <div class="col-6 col-sm-4 col-xl-3">
+            <div class="stock-chip">
+              <div class="text-truncate">
+                <div class="small fw-bold text-truncate" style="color: var(--cb-burgundy);">${item.name.split(' (')[0]}</div>
+                <div class="text-muted" style="font-size: 0.72rem;">${units.toFixed(2)} ${item.unit}</div>
+              </div>
+              <span class="${isLow ? 'badge-low' : 'badge-ok'}">${displayVal}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const foamIds = ['UBE_FOAM', 'VANILLA_FOAM', 'CHEESECAKE_FOAM'];
+      document.getElementById('foam-stock-badges').innerHTML = foamIds.map(id => {
+        const f = getInvItem(id);
+        return `<span class="badge rounded-pill" style="background: var(--cb-burgundy); color: var(--cb-warm-cream);">${f.name.replace(' (Single)', '')}: ${Math.round(f.totalGrams)} srv</span>`;
+      }).join('');
+    }
+
+    function renderMenuCategoryFilters() {
+      const cats = ['ALL', ...new Set(appState.recipes.map(r => r.category))];
+      const container = document.getElementById('menu-category-filters');
+      container.innerHTML = cats.map(c => `
+        <button type="button" class="cat-filter-btn ${appState.selectedCategory === c ? 'active' : ''}" onclick="setMenuCategory('${c}')">
+          ${c === 'ALL' ? 'All Drinks (29)' : c}
+        </button>
+      `).join('');
+    }
+
+    function setMenuCategory(cat) {
+      appState.selectedCategory = cat;
+      renderMenuCategoryFilters();
+      renderMenuDrinksGrid();
+    }
+
+    function renderMenuDrinksGrid() {
+      const query = (document.getElementById('menu-search-input').value || '').toLowerCase();
+      const filtered = appState.recipes.filter(r => {
+        const matchCat = appState.selectedCategory === 'ALL' || r.category === appState.selectedCategory;
+        const matchText = r.name.toLowerCase().includes(query) || r.notes.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      const grid = document.getElementById('menu-drinks-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-12 text-center py-4 text-muted">No matching drinks found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(r => {
+        const cupInfo = CUP_MAPPING[r.cupType];
+        const totalMass = getRecipeTotalMass(r);
+        const ingPills = Object.entries(r.ingredients).map(([k, v]) => {
+          const item = getInvItem(k);
+          const shortName = item ? item.name.split(' (')[0] : k;
+          const unitStr = item && item.measureUnit === 'srv' ? 'srv' : 'g';
+          return `${v}${unitStr} ${shortName}`;
+        }).join(' • ');
+
+        return `
+          <div class="col-sm-6 col-xl-4">
+            <div class="drink-card" onclick="addToBatchQueue('${r.id}')">
+              <div>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                  <span class="drink-cat-pill">${r.category}</span>
+                  <span class="drink-gram-tag">${totalMass}g recipe</span>
+                </div>
+                <h6 class="fw-bold mb-1" style="color: var(--cb-burgundy); font-family: 'Fredoka', sans-serif;">${r.name}</h6>
+                <div class="small text-muted mb-2" style="font-size: 0.76rem; line-height: 1.35;">${ingPills}</div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                <span class="cup-tag"><i class="bi bi-cup-straw me-1"></i>${cupInfo.label.split(' + ')[0]}</span>
+                <span class="badge rounded-pill" style="background: var(--cb-dusty-rose); color: var(--cb-burgundy);">+ Queue</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addToBatchQueue(recipeId) {
+      const existing = appState.batchQueue.find(c => c.recipeId === recipeId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        appState.batchQueue.push({ recipeId, qty: 1 });
+      }
+      renderBatchQueue();
+    }
+
+    function updateBatchQty(recipeId, delta) {
+      const idx = appState.batchQueue.findIndex(c => c.recipeId === recipeId);
+      if (idx === -1) return;
+      appState.batchQueue[idx].qty += delta;
+      if (appState.batchQueue[idx].qty <= 0) {
+        appState.batchQueue.splice(idx, 1);
+      }
+      renderBatchQueue();
+    }
+
+    function clearBatchQueue() {
+      appState.batchQueue = [];
+      renderBatchQueue();
+    }
+
+    function computeDeductionsForBatch(queueItems, serviceMode) {
+      const deductions = {};
+      let hotCups = 0, cold12Cups = 0, cold16Cups = 0;
+      let hotLids = 0, icedLids = 0, frappeLids = 0, straws = 0;
+      let totalGramsDeducted = 0;
+
+      queueItems.forEach(entry => {
+        const recipe = appState.recipes.find(r => r.id === entry.recipeId);
+        if (!recipe) return;
+
+        for (const [invId, amt] of Object.entries(recipe.ingredients)) {
+          const item = getInvItem(invId);
+          const qtyUsed = amt * entry.qty;
+          deductions[invId] = (deductions[invId] || 0) + qtyUsed;
+          if (item && item.measureUnit === 'g') {
+            totalGramsDeducted += qtyUsed;
+          }
+        }
+
+        if (serviceMode === 'TAKEOUT') {
+          const cupMeta = CUP_MAPPING[recipe.cupType];
+          for (const [cupId, pcs] of Object.entries(cupMeta.items)) {
+            deductions[cupId] = (deductions[cupId] || 0) + pcs * entry.qty;
+          }
+          if (cupMeta.bucket === 'hotCups') hotCups += entry.qty;
+          if (cupMeta.bucket === 'cold12Cups') cold12Cups += entry.qty;
+          if (cupMeta.bucket === 'cold16Cups') cold16Cups += entry.qty;
+          hotLids += cupMeta.hotLids * entry.qty;
+          icedLids += cupMeta.icedLids * entry.qty;
+          frappeLids += cupMeta.frappeLids * entry.qty;
+          straws += cupMeta.straws * entry.qty;
+        }
+      });
+
+      return { deductions, hotCups, cold12Cups, cold16Cups, hotLids, icedLids, frappeLids, straws, totalGramsDeducted };
+    }
+
+    function renderBatchQueue() {
+      const queueEl = document.getElementById('batch-queue-items');
+      const previewEl = document.getElementById('batch-deduction-preview');
+      const serviceMode = document.querySelector('input[name="serviceMode"]:checked').value;
+
+      if (!appState.batchQueue.length) {
+        queueEl.innerHTML = `<div class="text-center py-3 text-muted small">No drinks queued yet.</div>`;
+        previewEl.innerHTML = `<div class="text-muted fst-italic">Select any drink on the left to preview exact ingredient grams &amp; cups to deduct.</div>`;
+        document.getElementById('batch-total-cups-badge').textContent = '0 Cups';
+        document.getElementById('batch-drinks-count').textContent = '0 drinks';
+        document.getElementById('batch-total-grams').textContent = '0 g';
+        return;
+      }
+
+      let totalDrinks = 0;
+      queueEl.innerHTML = appState.batchQueue.map(entry => {
+        totalDrinks += entry.qty;
+        const r = appState.recipes.find(x => x.id === entry.recipeId);
+        return `
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div class="pe-2">
+              <div class="fw-bold small" style="color: var(--cb-burgundy);">${r.name}</div>
+              <div class="text-muted" style="font-size: 0.73rem;">${serviceMode === 'TAKEOUT' ? CUP_MAPPING[r.cupType].label : r.dineIn}</div>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              <button type="button" class="btn btn-sm btn-cb-rose py-0 px-2" onclick="updateBatchQty('${r.id}', -1)">-</button>
+              <span class="fw-bold px-2 small">${entry.qty}</span>
+              <button type="button" class="btn btn-sm btn-cb-rose py-0 px-2" onclick="updateBatchQty('${r.id}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const calc = computeDeductionsForBatch(appState.batchQueue, serviceMode);
+      const totalCups = calc.hotCups + calc.cold12Cups + calc.cold16Cups;
+
+      document.getElementById('batch-total-cups-badge').textContent = serviceMode === 'TAKEOUT'
+        ? `${totalCups} Cup${totalCups === 1 ? '' : 's'}`
+        : 'Dine-In (0 Cups)';
+      document.getElementById('batch-drinks-count').textContent = `${totalDrinks} drink${totalDrinks === 1 ? '' : 's'}`;
+      document.getElementById('batch-total-grams').textContent = `${calc.totalGramsDeducted.toLocaleString()} g`;
+
+      previewEl.innerHTML = Object.entries(calc.deductions).map(([invId, amt]) => {
+        const item = getInvItem(invId);
+        const label = item ? item.name.split(' (')[0] : invId;
+        const unit = item ? item.measureUnit : 'g';
+        return `
+          <div class="d-flex justify-content-between py-1 border-bottom border-light">
+            <span>${label}</span>
+            <span class="fw-bold text-danger">-${amt}${unit}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function processDeductionSilently(dateStr, serviceMode, queueItems) {
+      const calc = computeDeductionsForBatch(queueItems, serviceMode);
+      let beansGrams = 0, milkGrams = 0, matchaGrams = 0, syrupsPowdersGrams = 0, drinkCount = 0;
+
+      queueItems.forEach(c => { drinkCount += c.qty; });
+
+      for (const [invId, amt] of Object.entries(calc.deductions)) {
+        const item = getInvItem(invId);
+        if (item) {
+          item.totalGrams = Math.max(0, Number((item.totalGrams - amt).toFixed(2)));
+          item.qty = Number((item.totalGrams / item.packGrams).toFixed(3));
+        }
+        if (invId === 'COFFEE_BEANS') beansGrams += amt;
+        else if (invId.includes('MILK') || invId === 'ALL_PURPOSE_CREAM' || invId === 'WHIP_TOPPING') milkGrams += amt;
+        else if (invId === 'MATCHA_POWDER' || invId === 'HOJICHA_POWDER') matchaGrams += amt;
+        else if (item && item.measureUnit === 'g') syrupsPowdersGrams += amt;
+      }
+
+      const summaryText = queueItems.map(c => {
+        const r = appState.recipes.find(x => x.id === c.recipeId);
+        return `${c.qty}x ${r ? r.name : c.recipeId}`;
+      }).join(', ');
+
+      const gramsSummary = Object.entries(calc.deductions).map(([invId, amt]) => {
+        const item = getInvItem(invId);
+        return `${item ? item.name.split(' (')[0] : invId}: -${amt}${item ? item.measureUnit : 'g'}`;
+      }).join(' | ');
+
+      appState.logs.unshift({
+        id: 'DED-' + String(1001 + appState.logs.length),
+        date: dateStr,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        mode: serviceMode,
+        summary: summaryText,
+        drinkCount,
+        hotCups: calc.hotCups,
+        cold12Cups: calc.cold12Cups,
+        cold16Cups: calc.cold16Cups,
+        hotLids: calc.hotLids,
+        icedLids: calc.icedLids,
+        frappeLids: calc.frappeLids,
+        straws: calc.straws,
+        beansGrams,
+        milkGrams,
+        matchaGrams,
+        syrupsPowdersGrams,
+        totalMassGrams: calc.totalGramsDeducted,
+        gramsSummary,
+        deductionsMap: calc.deductions
+      });
+    }
+
+    function executeOrderDeduction() {
+      if (!appState.batchQueue.length) {
+        showToast('Please select at least one drink to deduct from the supply chain.');
+        return;
+      }
+      const serviceMode = document.querySelector('input[name="serviceMode"]:checked').value;
+      const dateStr = getTodayISO();
+
+      processDeductionSilently(dateStr, serviceMode, appState.batchQueue);
+      appState.batchQueue = [];
+      saveState();
+      refreshAllViews();
+      showToast(`Deducted recipe grams & ${serviceMode === 'TAKEOUT' ? 'cups/lids/straws' : 'dine-in ingredients'} from supply chain!`);
+    }
+
+    function prepBatchFoam(foamType) {
+      const dateStr = getTodayISO();
+      let recipeMap = {};
+      let addServings = 0;
+      let label = '';
+
+      if (foamType === 'UBE_FOAM') {
+        recipeMap = { WHIP_TOPPING: 480, WHOLE_MILK: 240, UBE_SYRUP: 120 };
+        addServings = 10;
+        label = 'Prepped Ube Foam (+10 servings)';
+      } else if (foamType === 'VANILLA_FOAM') {
+        recipeMap = { WHIP_TOPPING: 480, WHOLE_MILK: 240, VANILLA_SYRUP: 120 };
+        addServings = 10;
+        label = 'Prepped Vanilla Foam (+10 servings)';
+      } else if (foamType === 'CHEESECAKE_FOAM') {
+        recipeMap = { CHEESECAKE_MIX: 20, WHIP_TOPPING: 30, WHOLE_MILK: 15, REFINED_SUGAR: 7.5 };
+        addServings = 1;
+        label = 'Prepped Cheesecake Foam (+1 serving)';
+      }
+
+      let totalGrams = 0;
+      for (const [invId, amt] of Object.entries(recipeMap)) {
+        const item = getInvItem(invId);
+        totalGrams += amt;
+        if (item) {
+          item.totalGrams = Math.max(0, Number((item.totalGrams - amt).toFixed(2)));
+          item.qty = Number((item.totalGrams / item.packGrams).toFixed(3));
+        }
+      }
+
+      const targetFoam = getInvItem(foamType);
+      if (targetFoam) {
+        targetFoam.totalGrams += addServings;
+        targetFoam.qty = targetFoam.totalGrams;
+      }
+
+      const gramsSummary = Object.entries(recipeMap).map(([id, amt]) => {
+        const it = getInvItem(id);
+        return `${it.name.split(' (')[0]}: -${amt}g`;
+      }).join(' | ');
+
+      appState.logs.unshift({
+        id: 'PREP-' + String(101 + appState.logs.length),
+        date: dateStr,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        mode: 'BATCH PREP',
+        summary: label,
+        drinkCount: 0,
+        hotCups: 0,
+        cold12Cups: 0,
+        cold16Cups: 0,
+        hotLids: 0,
+        icedLids: 0,
+        frappeLids: 0,
+        straws: 0,
+        beansGrams: 0,
+        milkGrams: (recipeMap.WHIP_TOPPING || 0) + (recipeMap.WHOLE_MILK || 0),
+        matchaGrams: 0,
+        syrupsPowdersGrams: (recipeMap.UBE_SYRUP || 0) + (recipeMap.VANILLA_SYRUP || 0) + (recipeMap.CHEESECAKE_MIX || 0) + (recipeMap.REFINED_SUGAR || 0),
+        totalMassGrams: totalGrams,
+        gramsSummary,
+        deductionsMap: recipeMap
+      });
+
+      saveState();
+      refreshAllViews();
+      showToast(`${label} — raw ingredients deducted!`);
+    }
+
+    /* =========================================================================
+       6. SUPPLY CHAIN DASHBOARD RENDERER (ZERO PRICES)
+       ========================================================================= */
+    function renderDashboard() {
+      const totalCups = appState.logs.reduce((s, o) => s + o.hotCups + o.cold12Cups + o.cold16Cups, 0);
+      const totalGramsAll = appState.logs.reduce((s, o) => s + o.totalMassGrams, 0);
+      const totalDrinksMade = appState.logs.reduce((s, o) => s + o.drinkCount, 0);
+
+      let okCount = 0, lowCount = 0, critCount = 0;
+      const watchlist = [];
+
+      appState.inventory.forEach(item => {
+        const units = item.totalGrams / item.packGrams;
+        if (units <= 0.25) {
+          critCount++;
+          watchlist.push(item);
+        } else if (units <= item.par) {
+          lowCount++;
+          watchlist.push(item);
+        } else {
+          okCount++;
+        }
+      });
+
+      document.getElementById('dashboard-kpi-row').innerHTML = `
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="kpi-card">
+            <div class="kpi-label">Active SKUs</div>
+            <div class="kpi-value">${appState.inventory.length}</div>
+            <div class="small text-muted">Across 10 categories</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="kpi-card kpi-matcha">
+            <div class="kpi-label">Healthy Stock (OK)</div>
+            <div class="kpi-value" style="color: var(--cb-matcha);">${okCount}</div>
+            <div class="small text-muted">Above par level</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="kpi-card kpi-caramel">
+            <div class="kpi-label">Low Stock Alerts</div>
+            <div class="kpi-value" style="color: var(--cb-amber);">${lowCount}</div>
+            <div class="small text-muted">At or below par</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="kpi-card kpi-danger">
+            <div class="kpi-label">Critical / Out</div>
+            <div class="kpi-value" style="color: var(--cb-danger);">${critCount}</div>
+            <div class="small text-muted">Immediate restock</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Cups Deducted</div>
+            <div class="kpi-value">${totalCups}</div>
+            <div class="small text-muted">${totalDrinksMade} drinks made</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="kpi-card kpi-matcha">
+            <div class="kpi-label">Recipe Mass Used</div>
+            <div class="kpi-value">${totalGramsAll.toLocaleString()}g</div>
+            <div class="small text-muted">Exact gram deductions</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('watchlist-count-badge').textContent = `${watchlist.length} Items`;
+      const wtbody = document.getElementById('dashboard-watchlist-tbody');
+      if (!watchlist.length) {
+        wtbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-success fw-bold">All supply chain items are safely above Par Level!</td></tr>`;
+      } else {
+        wtbody.innerHTML = watchlist.map(item => {
+          const units = item.totalGrams / item.packGrams;
+          const isCrit = units <= 0.25;
+          return `
+            <tr>
+              <td class="fw-bold">${item.sku}</td>
+              <td class="fw-semibold">${item.name}</td>
+              <td>${item.cat}</td>
+              <td class="text-end fw-bold">${units.toFixed(2)} ${item.unit}</td>
+              <td class="text-end">${item.totalGrams.toLocaleString()} ${item.measureUnit}</td>
+              <td class="text-end">${item.par} ${item.unit}</td>
+              <td><span class="${isCrit ? 'badge-crit' : 'badge-low'}">${isCrit ? 'CRITICAL' : 'LOW STOCK'}</span></td>
+              <td class="text-end">
+                <button type="button" class="btn btn-sm btn-cb-primary py-0 px-2" onclick="adjustInventoryUnit('${item.id}', 1, 'Quick Restock')">+1 ${item.unit}</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderCharts();
+    }
+
+    function renderCharts() {
+      const byDate = {};
+      appState.logs.forEach(o => {
+        if (!byDate[o.date]) byDate[o.date] = { hot: 0, c12: 0, c16: 0 };
+        byDate[o.date].hot += o.hotCups;
+        byDate[o.date].c12 += o.cold12Cups;
+        byDate[o.date].c16 += o.cold16Cups;
+      });
+      const dates = Object.keys(byDate).sort();
+
+      const ctx1 = document.getElementById('chartDailyCups');
+      if (dailyCupsChart) dailyCupsChart.destroy();
+      dailyCupsChart = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: dates.length ? dates : ['No Data'],
+          datasets: [
+            { label: 'Hot Cups (12 oz)', data: dates.map(d => byDate[d].hot), backgroundColor: '#682A31', borderRadius: 6 },
+            { label: 'Cold Cups (12 oz)', data: dates.map(d => byDate[d].c12), backgroundColor: '#D6965E', borderRadius: 6 },
+            { label: 'Cold/Frappe (16 oz)', data: dates.map(d => byDate[d].c16), backgroundColor: '#4D1D22', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'bottom' } },
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+      });
+
+      const gramTotals = {};
+      appState.logs.forEach(l => {
+        if (l.deductionsMap) {
+          for (const [id, amt] of Object.entries(l.deductionsMap)) {
+            const it = getInvItem(id);
+            if (it && it.measureUnit === 'g') {
+              const name = it.name.split(' (')[0];
+              gramTotals[name] = (gramTotals[name] || 0) + amt;
+            }
+          }
+        }
+      });
+      const sortedIngs = Object.entries(gramTotals).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+      const ctx2 = document.getElementById('chartIngredientMix');
+      if (ingredientMixChart) ingredientMixChart.destroy();
+      ingredientMixChart = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: sortedIngs.length ? sortedIngs.map(x => `${x[0]} (${x[1]}g)`) : ['No Deductions Yet'],
+          datasets: [{
+            data: sortedIngs.length ? sortedIngs.map(x => x[1]) : [1],
+            backgroundColor: ['#4D1D22', '#682A31', '#D6965E', '#1E5B3A', '#8C4A50', '#E3C9C2'],
+            borderWidth: 2,
+            borderColor: '#FAF4F0'
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    /* =========================================================================
+       7. CUPS PER DAY & GRAM LOG RENDERER
+       ========================================================================= */
+    function renderCupsPerDay() {
+      const grouped = {};
+      appState.logs.forEach(o => {
+        if (!grouped[o.date]) {
+          grouped[o.date] = {
+            date: o.date, drinks: 0, hot: 0, c12: 0, c16: 0,
+            hotLids: 0, icedLids: 0, frappeLids: 0, straws: 0,
+            beans: 0, milk: 0, matcha: 0, syrups: 0
+          };
+        }
+        const g = grouped[o.date];
+        g.drinks += o.drinkCount;
+        g.hot += o.hotCups;
+        g.c12 += o.cold12Cups;
+        g.c16 += o.cold16Cups;
+        g.hotLids += o.hotLids;
+        g.icedLids += o.icedLids;
+        g.frappeLids += o.frappeLids;
+        g.straws += o.straws;
+        g.beans += o.beansGrams;
+        g.milk += o.milkGrams;
+        g.matcha += o.matchaGrams;
+        g.syrups += o.syrupsPowdersGrams;
+      });
+
+      const rows = Object.values(grouped).sort((a, b) => b.date.localeCompare(a.date));
+      const tbody = document.getElementById('daily-cups-tbody');
+      const tfoot = document.getElementById('daily-cups-tfoot');
+
+      let totDrinks = 0, totHot = 0, totC12 = 0, totC16 = 0;
+      let totHL = 0, totIL = 0, totFL = 0, totStraws = 0;
+      let totBeans = 0, totMilk = 0, totMatcha = 0, totSyrups = 0;
+
+      tbody.innerHTML = rows.map(r => {
+        const dayTotalCups = r.hot + r.c12 + r.c16;
+        totDrinks += r.drinks; totHot += r.hot; totC12 += r.c12; totC16 += r.c16;
+        totHL += r.hotLids; totIL += r.icedLids; totFL += r.frappeLids; totStraws += r.straws;
+        totBeans += r.beans; totMilk += r.milk; totMatcha += r.matcha; totSyrups += r.syrups;
+
+        return `
+          <tr>
+            <td class="fw-bold" style="color: var(--cb-burgundy);">${r.date}</td>
+            <td class="text-end">${r.drinks}</td>
+            <td class="text-end">${r.hot}</td>
+            <td class="text-end">${r.c12}</td>
+            <td class="text-end">${r.c16}</td>
+            <td class="text-end fw-bold">${dayTotalCups}</td>
+            <td class="text-end">${r.hotLids}</td>
+            <td class="text-end">${r.icedLids}</td>
+            <td class="text-end">${r.frappeLids}</td>
+            <td class="text-end">${r.straws}</td>
+            <td class="text-end text-danger fw-semibold">${r.beans}g</td>
+            <td class="text-end text-danger fw-semibold">${r.milk}g</td>
+            <td class="text-end text-success fw-semibold">${r.matcha}g</td>
+            <td class="text-end fw-semibold">${r.syrups}g</td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td>CUMULATIVE TOTAL</td>
+          <td class="text-end">${totDrinks}</td>
+          <td class="text-end">${totHot}</td>
+          <td class="text-end">${totC12}</td>
+          <td class="text-end">${totC16}</td>
+          <td class="text-end">${totHot + totC12 + totC16}</td>
+          <td class="text-end">${totHL}</td>
+          <td class="text-end">${totIL}</td>
+          <td class="text-end">${totFL}</td>
+          <td class="text-end">${totStraws}</td>
+          <td class="text-end">${totBeans}g</td>
+          <td class="text-end">${totMilk}g</td>
+          <td class="text-end">${totMatcha}g</td>
+          <td class="text-end">${totSyrups}g</td>
+        </tr>
+      `;
+
+      document.getElementById('audit-count-badge').textContent = `${appState.logs.length} Logs`;
+      document.getElementById('order-audit-tbody').innerHTML = appState.logs.map(o => {
+        const cupsStr = o.mode === 'TAKEOUT'
+          ? `Hot: ${o.hotCups}, 12oz: ${o.cold12Cups}, 16oz: ${o.cold16Cups}`
+          : o.mode;
+        return `
+          <tr>
+            <td class="fw-bold">${o.id}</td>
+            <td>${o.date} <span class="text-muted small">${o.time}</span></td>
+            <td><span class="badge rounded-pill" style="background: var(--cb-warm-cream); color: var(--cb-burgundy); border: 1px solid var(--cb-border);">${o.mode}</span></td>
+            <td class="fw-semibold">${o.summary}</td>
+            <td>${cupsStr}</td>
+            <td class="small text-muted">${o.gramsSummary}</td>
+            <td class="text-end fw-bold">${o.totalMassGrams.toLocaleString()}g</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       8. MASTER RECIPE GUIDE (EDITABLE GRAMS — ZERO PRICES)
+       ========================================================================= */
+    function initRecipeFilters() {
+      const cats = ['ALL', ...new Set(appState.recipes.map(r => r.category))];
+      document.getElementById('recipe-cat-filter').innerHTML = cats.map(c =>
+        `<option value="${c}">${c === 'ALL' ? 'All Recipe Categories (29)' : c}</option>`
+      ).join('');
+    }
+
+    function renderMasterRecipes() {
+      const q = (document.getElementById('recipe-search-input').value || '').toLowerCase();
+      const cat = document.getElementById('recipe-cat-filter').value || 'ALL';
+
+      const filtered = appState.recipes.filter(r => {
+        const matchCat = cat === 'ALL' || r.category === cat;
+        const matchQ = r.name.toLowerCase().includes(q) || r.notes.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('master-recipes-tbody').innerHTML = filtered.map(r => {
+        const totalMass = getRecipeTotalMass(r);
+        const ingInputs = Object.entries(r.ingredients).map(([invId, grams]) => {
+          const item = getInvItem(invId);
+          const label = item ? item.name.split(' (')[0] : invId;
+          const unit = item && item.measureUnit === 'srv' ? 'srv' : 'g';
+          return `
+            <div class="d-inline-flex align-items-center gap-1 me-2 mb-1 px-2 py-1 rounded-3" style="background: var(--cb-warm-cream); border: 1px solid var(--cb-border);">
+              <span class="small fw-semibold">${label}:</span>
+              <input type="number" class="recipe-input" style="width: 58px;" min="0" step="any" value="${grams}"
+                onchange="updateRecipeIngredient('${r.id}', '${invId}', this.value)" />
+              <span class="small text-muted">${unit}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <tr>
+            <td><span class="drink-cat-pill">${r.category}</span></td>
+            <td class="fw-bold" style="color: var(--cb-burgundy);">${r.name}</td>
+            <td class="small">${CUP_MAPPING[r.cupType].label}</td>
+            <td class="small text-muted">${r.dineIn}</td>
+            <td>${ingInputs}</td>
+            <td class="text-end fw-bold" style="color: var(--cb-burgundy);">${totalMass} g</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateRecipeIngredient(recipeId, invId, newVal) {
+      const recipe = appState.recipes.find(r => r.id === recipeId);
+      const num = parseFloat(newVal);
+      if (recipe && !isNaN(num) && num >= 0) {
+        recipe.ingredients[invId] = num;
+        saveState();
+        refreshAllViews();
+        showToast(`Updated ${recipe.name} gram formula.`);
+      }
+    }
+
+    /* =========================================================================
+       9. MASTER INVENTORY RENDERER (146 SKUs — ZERO PRICES)
+       ========================================================================= */
+    function initInventoryFilters() {
+      const cats = ['ALL', ...new Set(appState.inventory.map(i => i.cat))];
+      document.getElementById('inv-cat-filter').innerHTML = cats.map(c =>
+        `<option value="${c}">${c === 'ALL' ? 'All 10 Supply Categories' : c}</option>`
+      ).join('');
+
+      const movSel = document.getElementById('mov-item-select');
+      if (movSel) {
+        movSel.innerHTML = appState.inventory.map(i =>
+          `<option value="${i.id}">${i.sku} — ${i.name} (${(i.totalGrams / i.packGrams).toFixed(2)} ${i.unit})</option>`
+        ).join('');
+      }
+    }
+
+    function renderMasterInventory() {
+      const q = (document.getElementById('inv-search-input').value || '').toLowerCase();
+      const cat = document.getElementById('inv-cat-filter').value || 'ALL';
+      const statusFilter = document.getElementById('inv-status-filter').value || 'ALL';
+
+      const filtered = appState.inventory.filter(item => {
+        const units = item.totalGrams / item.packGrams;
+        const st = units <= 0.25 ? 'CRITICAL' : (units <= item.par ? 'LOW' : 'OK');
+        const matchCat = cat === 'ALL' || item.cat === cat;
+        const matchSt = statusFilter === 'ALL' || st === statusFilter;
+        const matchQ = item.name.toLowerCase().includes(q) || item.sku.toLowerCase().includes(q) || (item.note || '').toLowerCase().includes(q);
+        return matchCat && matchSt && matchQ;
+      });
+
+      document.getElementById('master-inventory-tbody').innerHTML = filtered.map(item => {
+        const units = item.totalGrams / item.packGrams;
+        const isCrit = units <= 0.25;
+        const isLow = units <= item.par;
+        const badgeHtml = isCrit
+          ? `<span class="badge-crit">CRITICAL</span>`
+          : (isLow ? `<span class="badge-low">LOW STOCK</span>` : `<span class="badge-ok">OK</span>`);
+
+        return `
+          <tr>
+            <td class="fw-bold">${item.sku}</td>
+            <td>
+              <div class="fw-semibold" style="color: var(--cb-burgundy);">${item.name}</div>
+              <div class="text-muted" style="font-size: 0.72rem;">${item.note || ''}</div>
+            </td>
+            <td class="small">${item.cat}</td>
+            <td class="text-end">${item.packGrams} ${item.measureUnit}/${item.unit}</td>
+            <td class="text-end fw-bold">${units.toFixed(2)} ${item.unit}</td>
+            <td class="text-end fw-bold" style="color: var(--cb-wine);">${item.totalGrams.toLocaleString()} ${item.measureUnit}</td>
+            <td class="text-end">${item.par} ${item.unit}</td>
+            <td>${badgeHtml}</td>
+            <td class="text-center text-nowrap">
+              <button type="button" class="btn btn-sm btn-cb-rose py-0 px-2" onclick="adjustInventoryUnit('${item.id}', -1, 'Manual Adjustment')" title="Deduct 1 unit">-1</button>
+              <button type="button" class="btn btn-sm btn-cb-primary py-0 px-2 ms-1" onclick="adjustInventoryUnit('${item.id}', 1, 'Quick Restock')" title="Restock 1 unit">+1</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function adjustInventoryUnit(itemId, deltaUnits, noteText) {
+      const item = getInvItem(itemId);
+      if (!item) return;
+      item.totalGrams = Math.max(0, Number((item.totalGrams + deltaUnits * item.packGrams).toFixed(2)));
+      item.qty = Number((item.totalGrams / item.packGrams).toFixed(3));
+
+      appState.movements.unshift({
+        date: getTodayISO(),
+        type: deltaUnits > 0 ? 'STOCK_IN' : 'WASTE',
+        itemId: item.id,
+        itemName: item.name,
+        units: Math.abs(deltaUnits),
+        unitLabel: item.unit,
+        note: noteText || 'Manual stock adjustment'
+      });
+
+      saveState();
+      initInventoryFilters();
+      refreshAllViews();
+      showToast(`${deltaUnits > 0 ? 'Stocked In' : 'Deducted'} ${item.name}: now ${item.totalGrams.toLocaleString()} ${item.measureUnit}.`);
+    }
+
+    /* =========================================================================
+       10. STOCK ACCOUNTING & PHYSICAL RECONCILIATION RENDERER
+       ========================================================================= */
+    function renderStockReconciliation() {
+      // Movements log
+      const movTbody = document.getElementById('movements-tbody');
+      if (!appState.movements.length) {
+        movTbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-3 small">No manual Stock In or Waste movements logged yet.</td></tr>`;
+      } else {
+        movTbody.innerHTML = appState.movements.map(m => `
+          <tr>
+            <td class="small">${m.date}</td>
+            <td><span class="${m.type === 'STOCK_IN' ? 'badge-ok' : 'badge-crit'}">${m.type === 'STOCK_IN' ? 'STOCK IN' : 'WASTE'}</span></td>
+            <td class="small fw-semibold">${m.itemName}</td>
+            <td class="text-end fw-bold small">${m.type === 'STOCK_IN' ? '+' : '-'}${m.units} ${m.unitLabel}</td>
+            <td class="small text-muted">${m.note}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Compute Stock In, Auto-Deducted, and Waste per item
+      const recTbody = document.getElementById('reconciliation-tbody');
+      recTbody.innerHTML = appState.inventory.map(item => {
+        const stockInUnits = appState.movements
+          .filter(m => m.itemId === item.id && m.type === 'STOCK_IN')
+          .reduce((s, m) => s + m.units, 0);
+
+        const wasteUnits = appState.movements
+          .filter(m => m.itemId === item.id && m.type === 'WASTE')
+          .reduce((s, m) => s + m.units, 0);
+
+        const endingUnits = item.totalGrams / item.packGrams;
+        const autoDeductedUnits = Math.max(0, Number((item.openingQty + stockInUnits - wasteUnits - endingUnits).toFixed(3)));
+
+        const isCrit = endingUnits <= 0.25;
+        const isLow = endingUnits <= item.par;
+        const badgeHtml = isCrit
+          ? `<span class="badge-crit">CRITICAL</span>`
+          : (isLow ? `<span class="badge-low">LOW STOCK</span>` : `<span class="badge-ok">OK</span>`);
+
+        return `
+          <tr>
+            <td class="fw-bold small">${item.sku}</td>
+            <td class="fw-semibold small" style="color: var(--cb-burgundy);">${item.name}</td>
+            <td class="text-end small">${item.openingQty.toFixed(2)} ${item.unit}</td>
+            <td class="text-end small text-success fw-semibold">+${stockInUnits.toFixed(2)}</td>
+            <td class="text-end small text-danger fw-semibold">-${autoDeductedUnits.toFixed(3)}</td>
+            <td class="text-end small text-warning fw-semibold">-${wasteUnits.toFixed(2)}</td>
+            <td class="text-end fw-bold small">${endingUnits.toFixed(2)} ${item.unit}</td>
+            <td>${badgeHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       11. EXPORT TO EXCEL (.XLSX) — ZERO PRICES
+       ========================================================================= */
+    function exportSystemToExcel() {
+      const wb = XLSX.utils.book_new();
+
+      const invRows = appState.inventory.map(i => ({
+        SKU: i.sku,
+        'Item Description': i.name,
+        Category: i.cat,
+        Unit: i.unit,
+        'Unit Size (g/pcs)': i.packGrams,
+        'Opening Units': i.openingQty,
+        'Current Units': Number((i.totalGrams / i.packGrams).toFixed(3)),
+        'Remaining Grams/Pcs': i.totalGrams,
+        'Par Level (Units)': i.par,
+        Status: (i.totalGrams / i.packGrams) <= 0.25 ? 'CRITICAL' : ((i.totalGrams / i.packGrams) <= i.par ? 'LOW STOCK' : 'OK'),
+        Notes: i.note
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(invRows), 'Master Inventory');
+
+      const logRows = appState.logs.map(o => ({
+        'Log ID': o.id,
+        Date: o.date,
+        Time: o.time,
+        Mode: o.mode,
+        Summary: o.summary,
+        'Hot Cups': o.hotCups,
+        '12 oz Cold Cups': o.cold12Cups,
+        '16 oz Cold Cups': o.cold16Cups,
+        'Hot Lids': o.hotLids,
+        'Iced Lids': o.icedLids,
+        'Frappe Lids': o.frappeLids,
+        'Thin Straws': o.straws,
+        'Beans Used (g)': o.beansGrams,
+        'Milk Used (g)': o.milkGrams,
+        'Matcha Used (g)': o.matchaGrams,
+        'Syrups/Powders Used (g)': o.syrupsPowdersGrams,
+        'Total Recipe Mass (g)': o.totalMassGrams
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(logRows), 'Cups & Gram Deductions');
+
+      const recipeRows = appState.recipes.map(r => ({
+        ID: r.id,
+        Category: r.category,
+        'Drink Name': r.name,
+        'Take-Out Packaging': CUP_MAPPING[r.cupType].label,
+        'Dine-In Glassware': r.dineIn,
+        'Total Recipe Mass (g)': getRecipeTotalMass(r),
+        Formula: r.notes
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(recipeRows), 'Master Recipe Guide');
+
+      XLSX.writeFile(wb, `Chill_Bean_QC_Supply_Chain_${getTodayISO()}.xlsx`);
+      showToast('Exported Chill Bean Supply Chain & Auto-Deduct workbook (.xlsx)!');
+    }
+
+    /* =========================================================================
+       12. MASTER REFRESH & EVENT LISTENERS
+       ========================================================================= */
+    function refreshAllViews() {
+      renderLiveStockStrip();
+      renderMenuDrinksGrid();
+      renderBatchQueue();
+      renderDashboard();
+      renderCupsPerDay();
+      renderMasterRecipes();
+      renderMasterInventory();
+      renderStockReconciliation();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('active-shift-date').value = '2026-12-15';
+      initLoader();
+      loadState();
+      renderMenuCategoryFilters();
+      initRecipeFilters();
+      initInventoryFilters();
+      refreshAllViews();
+
+      document.getElementById('menu-search-input').addEventListener('input', renderMenuDrinksGrid);
+      document.getElementById('recipe-search-input').addEventListener('input', renderMasterRecipes);
+      document.getElementById('recipe-cat-filter').addEventListener('change', renderMasterRecipes);
+      document.getElementById('inv-search-input').addEventListener('input', renderMasterInventory);
+      document.getElementById('inv-cat-filter').addEventListener('change', renderMasterInventory);
+      document.getElementById('inv-status-filter').addEventListener('change', renderMasterInventory);
+
+      // Add New Supply Item Form (Zero Prices)
+      document.getElementById('add-inv-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-inv-name').value.trim();
+        const cat = document.getElementById('new-inv-cat').value;
+        const unit = document.getElementById('new-inv-unit').value.trim();
+        const packGrams = parseFloat(document.getElementById('new-inv-size').value) || 1;
+        const qty = parseFloat(document.getElementById('new-inv-qty').value) || 0;
+        const par = parseFloat(document.getElementById('new-inv-par').value) || 1;
+        const note = document.getElementById('new-inv-note').value.trim() || 'Added to supply chain';
+
+        const nextNum = appState.inventory.length + 1;
+        const measureUnit = packGrams > 1 ? 'g' : 'pcs';
+
+        appState.inventory.push({
+          id: 'CUSTOM_' + Date.now(),
+          sku: 'CB-' + String(nextNum).padStart(3, '0'),
+          name,
+          cat,
+          unit,
+          openingQty: qty,
+          qty,
+          par,
+          packGrams,
+          measureUnit,
+          totalGrams: qty * packGrams,
+          note
+        });
+
+        saveState();
+        initInventoryFilters();
+        refreshAllViews();
+        e.target.reset();
+        bootstrap.Modal.getInstance(document.getElementById('addInventoryModal')).hide();
+        showToast(`Added "${name}" to Master Supply Chain Inventory!`);
+      });
+
+      // Stock In / Waste Movement Form
+      document.getElementById('stock-movement-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const itemId = document.getElementById('mov-item-select').value;
+        const type = document.getElementById('mov-type').value;
+        const qty = parseFloat(document.getElementById('mov-qty').value) || 0;
+        const note = document.getElementById('mov-note').value.trim();
+        if (qty <= 0) return;
+
+        const delta = type === 'STOCK_IN' ? qty : -qty;
+        adjustInventoryUnit(itemId, delta, note);
+        e.target.reset();
+        document.getElementById('mov-qty').value = '1';
+      });
+
+      document.getElementById('btn-export-xlsx').addEventListener('click', exportSystemToExcel);
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        loadState();
+        initInventoryFilters();
+        refreshAllViews();
+        showToast('Supply chain reset to Chill Bean baseline stock (1 kg Matcha, 2 kg Beans, 200 Cups).');
+      });
+    });
+  </script>
+</body>
+</html>
